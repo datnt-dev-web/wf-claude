@@ -6,17 +6,20 @@ Dự án này giao việc và làm việc theo plugin `quy-trinh` (cài kèm `su
 
 | Làn | Dấu hiệu | Tài liệu | Lệnh |
 | --- | --- | --- | --- |
-| **Nhỏ** | Việc TF thường (không phải story có dòng `Spec:`). Sửa lỗi rõ nguyên nhân, đổi chữ, giao diện hay cấu hình. Tối đa 3 file code (không kể test). Không đổi contract (hình dạng request/response, schema DB, quyền). Không chạm hành vi mà một AC mô tả | Không có | `/quy-trinh:code TF-<id>` |
-| **Vừa** | Như làn Nhỏ, nhưng chạm hành vi mà một AC của CN đã có spec mô tả: lỗi làm sai AC, lỗi ở chỗ chưa có AC phủ, hoặc lead muốn đổi nhỏ một AC | Sửa hoặc thêm đúng các dòng AC liên quan trong `spec.md`, kèm một dòng ở mục 9, trong cùng PR code | `/quy-trinh:code TF-<id>` |
-| **Lớn** | CN mới, hoặc vượt một dấu hiệu ở trên: đổi contract, xuyên nhiều tầng, còn quyết định thiết kế để mở | Wiki, spec, story, plan | `/quy-trinh:plan TF-<story>`, rồi `/quy-trinh:code` |
+| **Nhỏ** | Phải đủ hết: việc TF thường (không phải story có dòng `Spec:`); không thêm hành vi mới; không đổi contract (hình dạng request/response, type dùng chung, schema DB, quyền); sửa tối đa 3 file code (không kể test); vùng ảnh hưởng gọn trong một module; không chạm vùng dùng chung của `docs/code.md`; không chạm hành vi mà một AC mô tả | Không có | `/quy-trinh:code TF-<id>` |
+| **Vừa** | Như làn Nhỏ về việc thường, hành vi, contract và số file sửa, nhưng có ít nhất một điều: chạm hành vi mà một AC của CN đã có spec mô tả (lỗi làm sai AC, lỗi ở chỗ chưa có AC phủ, lead muốn đổi nhỏ một AC); vùng ảnh hưởng lan sang module khác, tối đa 3 module; chạm vùng dùng chung | Khi chạm AC: sửa hoặc thêm đúng các dòng AC liên quan trong `spec.md`, kèm một dòng ở mục 9, trong cùng PR code | `/quy-trinh:code TF-<id>` |
+| **Lớn** | Có ít nhất một điều: CN mới (hành vi mới); đổi contract; vùng ảnh hưởng hơn 3 module; còn quyết định thiết kế để mở | Wiki, spec, story, plan | `/quy-trinh:plan TF-<story>`, rồi `/quy-trinh:code` |
 
-Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra giữa chừng) thì dừng trước khi sửa tiếp, nêu dấu hiệu bị vượt và đề nghị lead chuyển làn.
+Claude xếp làn theo khối "Phạm vi ảnh hưởng" đo bằng graphify (`graphify update .`, rồi `graphify affected` và `graphify callers` cho từng chỗ sửa, quy ra module theo `docs/code.md`). Khối này đi kèm câu nói làn và vào mô tả PR. Mỗi máy cài graphify một lần: `uv tool install graphifyy`. Máy chưa cài thì Claude đo bằng Grep và ghi rõ.
+
+Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra giữa chừng) thì dừng trước khi sửa tiếp, nêu dấu hiệu bị vượt và đề nghị lead chuyển làn. Giữa chừng phải sửa thêm file ngoài chỗ đã đo thì đo lại cho file đó.
 
 **Tài liệu**
 - `docs/wiki.md`: wiki chung. Dòng `> Chế độ: Thật / Demo` ở đầu áp cho cả dự án.
 - `docs/code.md`: bản đồ code, quy ước đặt file, helper dùng lại, lệnh chạy và test.
 - `docs/chuc-nang/CN-xx-<slug>/spec.md` và `plan.md`: spec (bảng AC) và plan của từng chức năng.
 - `.claude/quy-trinh.json`: dự án TaskFlow, nhánh gốc, loại kiểm tự động, mẫu khung test, lệnh.
+- `graphify-out/`: đồ thị code để đo phạm vi ảnh hưởng, mỗi máy tự dựng, không commit.
 
 **Ai gọi gì**
 | Người | Lệnh | Khi nào |
@@ -34,6 +37,7 @@ Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra
 - Việc lẻ dùng một mã cho mọi chỗ: branch `bugfix/TF-<id>-<slug>` khi sửa lỗi, `feature/TF-<id>-<slug>` khi còn lại; commit `TF-<id>: <tóm tắt>` (làn Vừa thêm dòng `Phủ: CN-xx · AC-yy`); tiêu đề PR `TF-<id>: <tóm tắt>`. Không có task con.
 - Làn Vừa và Lớn: tên test chứa `CN-xx/AC-yy`. Không có AC thì không viết test (làn Vừa, Lớn): thấy thiếu test thì thêm AC vào spec trước. AC thêm qua PR tài liệu sau khi CN đã merge ghi "Kiểm bằng" là `Chờ TF-<id> (<giá trị>)`; AC thêm trong PR làn Vừa ghi giá trị thật.
 - Làn Nhỏ: test tái hiện lỗi đặt tên theo hành vi, không mang mã AC.
+- Làn Vừa chạy thêm test của mọi module trong vùng ảnh hưởng. Sửa một mục của vùng dùng chung thì hỏi người làm trước.
 - Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR.
 
 ### Khi dùng superpowers trong dự án này

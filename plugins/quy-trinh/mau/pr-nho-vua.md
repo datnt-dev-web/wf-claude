@@ -2,6 +2,16 @@ Việc: TF-<id> · Làn: Nhỏ / Vừa · Chế độ: Thật / Demo
 
 <!-- Mẫu mô tả PR cho việc lẻ (làn Nhỏ, Vừa). Tiêu đề PR: `TF-<id>: <tóm tắt>`. Bỏ mục không áp dụng. -->
 
+## Phạm vi ảnh hưởng
+<Chép khối "Phạm vi ảnh hưởng" Claude đã đo khi xếp làn; đo lại nếu đã sửa thêm file.>
+- Điểm sửa: <file:dòng, tên hàm>
+- Vùng ảnh hưởng: <N> file, <M> module (<tên module>)
+- CN bị ảnh hưởng: <CN-xx, …> / không
+- Vùng dùng chung: <mục bị chạm> / không
+- Contract: không đổi
+- Test sẽ chạy: <file test> / không có
+- Đo bằng: graphify / GitNexus / Grep
+
 ## Nguyên nhân
 <Khi sửa lỗi: nguyên nhân gốc, ở file:dòng nào. Việc đổi nhỏ thì bỏ mục này.>
 

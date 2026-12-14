@@ -33,6 +33,7 @@ test('dự án thử đã khởi tạo: đủ file, có origin/develop, soát AC
   assert.equal(JSON.parse(readFileSync(join(dir, '.claude/quy-trinh.json'), 'utf8')).taskflowProjectId, 7);
   assert.match(readFileSync(join(dir, 'docs/wiki.md'), 'utf8'), /^> Chế độ: Thật$/m);
   assert.match(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /Khi dùng superpowers trong dự án này/);
+  assert.match(readFileSync(join(dir, '.gitignore'), 'utf8'), /^graphify-out\/$/m);
 
   const soat = spawnSync('node', ['scripts/quy-trinh/soat-ac.mjs'], { cwd: dir, encoding: 'utf8' });
   assert.equal(soat.status, 0, soat.stderr);
@@ -60,6 +61,7 @@ test('--chua-khoi-tao: không có cấu hình, docs và mục quy trình trong C
   }
   assert.ok(existsSync(join(dir, '.claude/settings.json')));
   assert.doesNotMatch(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /quy-trinh/);
+  assert.doesNotMatch(readFileSync(join(dir, '.gitignore'), 'utf8'), /graphify-out/);
 });
 
 test('thiếu --project thì thoát 2', () => {

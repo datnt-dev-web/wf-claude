@@ -63,6 +63,7 @@
     .install .cmd { margin-top: 0.45rem; }
     .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
     .lane { background: #ffffff; border: 1px solid var(--color-rule); border-top: 3px solid var(--color-muted); border-radius: 6px; padding: 1rem 1.2rem; font-size: 0.88rem; line-height: 1.6; display: grid; gap: 0.55rem; align-content: start; }
+    .lanes + .note { margin-top: 1.1rem; }
     .lane-nho { border-top-color: #21706a; }
     .lane-vua { border-top-color: var(--color-accent); }
     .lane-lon { border-top-color: var(--color-ink); }
@@ -121,13 +122,14 @@
     </div>
 
     <h2 id="chon-lan">Chọn làn trước khi làm</h2>
-    <p class="note">Không phải việc nào cũng đi trọn vòng wiki → spec → story → plan. Gõ <code>/quy-trinh:code TF-&lt;mã việc&gt;</code>: Claude xếp làn, nói lý do, và dừng lại nếu việc phình ra quá làn đang làm.</p>
+    <p class="note">Không phải việc nào cũng đi trọn vòng wiki → spec → story → plan. Gõ <code>/quy-trinh:code TF-&lt;mã việc&gt;</code>: Claude dùng graphify đo <b>phạm vi ảnh hưởng</b> (sửa chỗ nào, kéo theo những file và module nào, có chạm chỗ dùng chung không), xếp làn theo đó, và dừng lại nếu việc phình ra quá làn đang làm. Cỡ việc tính theo phạm vi ảnh hưởng, không theo số dòng sửa: một dòng trong hàm dùng chung có thể làm hỏng nhiều module.</p>
     <div class="lanes">
       <section class="lane lane-nho" aria-labelledby="lan-nho">
         <h3 id="lan-nho">Làn Nhỏ</h3>
         <p class="sub">Sửa lỗi rõ nguyên nhân, đổi chữ, giao diện, cấu hình</p>
         <ul>
           <li>Tối đa 3 file code, không kể test</li>
+          <li>Ảnh hưởng gọn trong một module, không chạm vùng dùng chung</li>
           <li>Không đổi contract: request/response, schema DB, quyền</li>
           <li>Không chạm hành vi mà một AC mô tả</li>
         </ul>
@@ -139,10 +141,10 @@
         <h3 id="lan-vua">Làn Vừa</h3>
         <p class="sub">Như làn Nhỏ, nhưng chạm hành vi của một CN đã có spec</p>
         <ul>
-          <li>Lỗi làm sai một AC, hoặc lỗi ở chỗ chưa có AC nào phủ</li>
-          <li>Hoặc lead muốn đổi nhỏ một AC</li>
+          <li>Chạm một AC: lỗi làm sai AC, lỗi ở chỗ chưa có AC nào phủ, hoặc lead muốn đổi nhỏ một AC</li>
+          <li>Hoặc ảnh hưởng lan sang 2–3 module, hoặc chạm vùng dùng chung</li>
         </ul>
-        <p><b>Tài liệu:</b> sửa hoặc thêm đúng dòng AC trong <code>spec.md</code>, ngay trong PR code. <b>Test:</b> mang mã AC đó, thấy fail rồi mới sửa.</p>
+        <p><b>Tài liệu:</b> khi chạm AC, sửa hoặc thêm đúng dòng AC trong <code>spec.md</code>, ngay trong PR code. <b>Test:</b> mang mã AC đó, thấy fail rồi mới sửa; chạy test của mọi module bị ảnh hưởng.</p>
         <p><span class="cmd"><code>/quy-trinh:code TF-&lt;mã việc&gt;</code></span></p>
         <p class="vi-du">Ví dụ: đặt 10–11h ngay sau lượt 9–10h bị báo trùng giờ; thêm <code>CN-02/AC-05</code> vào spec.</p>
       </section>
@@ -150,7 +152,7 @@
         <h3 id="lan-lon">Làn Lớn</h3>
         <p class="sub">Chức năng mới, hoặc vượt một dấu hiệu của làn Nhỏ, Vừa</p>
         <ul>
-          <li>Đổi contract, xuyên nhiều tầng</li>
+          <li>Đổi contract, hoặc ảnh hưởng hơn 3 module</li>
           <li>Còn quyết định thiết kế để mở</li>
         </ul>
         <p><b>Tài liệu:</b> wiki, spec, story, plan, như các hình bên dưới. <b>Test:</b> mỗi AC một test, khung có từ lúc lập plan.</p>
@@ -159,9 +161,21 @@
       </section>
     </div>
 
+    <p class="note">Câu nói làn luôn đi kèm khối "Phạm vi ảnh hưởng", và khối này vào mô tả PR để lead soát. Ví dụ việc "Hiện giờ dạng 9h00 thay cho 09:00" trông như làn Nhỏ, nhưng đo ra là làn Vừa:</p>
+    <pre>Làn Vừa: chỉ sửa 1 file, nhưng file đó nằm trong vùng dùng chung.
+Phạm vi ảnh hưởng
+- Điểm sửa: src/chung/thoi-gian.mjs:2 dinhDangGio()
+- Vùng ảnh hưởng: 2 file, 2 module (src/app.mjs, src/bookings.mjs)
+- CN bị ảnh hưởng: CN-01, CN-02
+- Vùng dùng chung: dinhDangGio()
+- Contract: không đổi
+- Test sẽ chạy: tests/app.test.mjs
+- Đo bằng: graphify</pre>
+
     <h2 id="cai-dat">Cài một lần cho mỗi máy</h2>
     <ol class="install">
-      <li><div><b>MCP <code>taskflow</code></b>, để Claude đọc story và tạo task con. Cài bằng lệnh <code>claude mcp add …</code> trong README của TaskFlow.</div></li>
+      <li><div><b>MCP <code>taskflow</code></b>, để Claude đọc story và tạo task con. Cài bằng lệnh <code>claude mcp add …</code> trong README của TaskFlow. <b>graphify</b>, để Claude đo phạm vi ảnh hưởng (cần <code>uv</code>; thiếu thì Claude đo bằng Grep, kém chắc hơn):
+        <div class="cmd"><code>uv tool install graphifyy</code></div></div></li>
       <li><div><b>Plugin <code>quy-trinh</code></b>. Mở repo dự án bằng Claude Code và chọn tin cậy thư mục: Claude Code đề nghị cài <code>quy-trinh</code> kèm <code>superpowers</code>, vì lead đã khai báo trong <code>.claude/settings.json</code>. Đồng ý là xong. Không thấy đề nghị thì cài tay:
         <div class="cmd"><code>claude plugin marketplace add datnt-dev-web/wf-claude</code></div>
         <div class="cmd"><code>claude plugin install quy-trinh@quy-trinh-claude</code></div></div></li>
@@ -746,6 +760,10 @@ backend/src/
 frontend/src/
 ├── pages/BookingCalendar.tsx    màn lịch phòng (CN-02)
 └── hooks/useBookings.ts         gọi API, page không gọi thẳng
+
+Vùng dùng chung (sửa ở đây thì ít nhất là làn Vừa):
+  common/guards/roles.guard.ts   mọi route có phân quyền
+  frontend/src/types/api.ts      backend và frontend cùng đọc
 
 Quy ước: module mới = thư mục mới dưới backend/src/&lt;tính-năng&gt;/ và một dòng ở đây.</pre>
 

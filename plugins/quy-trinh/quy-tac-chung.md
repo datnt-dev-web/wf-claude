@@ -38,3 +38,34 @@ Câu trả lời đầu tiên gửi người dùng bắt đầu bằng dòng `qu
 - Chỉ gọi skill `superpowers` ở bước mà `SKILL.md` của skill đang chạy ghi rõ, và gọi bằng tên đầy đủ (`superpowers:<tên>`).
 - Khi gọi, áp các điểm phủ lên ghi ngay tại bước đó. Mục "Khi dùng superpowers trong dự án này" trong `CLAUDE.md` của dự án ghi cùng các điểm đó.
 - Không thấy skill `superpowers:<tên>` trong danh sách skill: dừng và báo "Thiếu plugin superpowers: chạy `claude plugin install superpowers@claude-plugins-official`, rồi mở lại phiên."
+
+## 7. Đo phạm vi ảnh hưởng (khi skill đang chạy ghi bước đo)
+Cỡ của một việc đo bằng phạm vi ảnh hưởng, không bằng số dòng sửa: một dòng sửa trong hàm dùng chung có thể làm hỏng nhiều module. Skill `code` dùng mục này để xếp làn, `plan` để lập bản đồ file và chọn test hồi quy, `spec` để điền mục 8 của spec.
+
+1. **Công cụ.** Chạy `graphify --version`. Có lệnh thì dùng graphify. Không có thì dùng GitNexus nếu repo đã có index và có skill `gitnexus-impact-analysis`. Không có cả hai thì dùng Grep theo tên symbol và đọc nơi gọi. Không tự cài công cụ. Không chạy `/graphify` đầy đủ: bước đọc tài liệu của nó gọi model, tốn token.
+2. **Làm mới đồ thị.** Trước mỗi lần đo, chạy `graphify update .` ở gốc repo. Chạy trọn lệnh, không cắt output bằng `head`: lệnh bị ngắt giữa chừng thì không ghi đồ thị. Lệnh này chỉ đọc cấu trúc code, không gọi model, mất vài giây. Đồ thị cũ thiếu các lời gọi mới, nên đo sai. `graphify-out/` không commit; thấy nó trong `git status` thì báo người dùng thêm vào `.gitignore`.
+3. **Tìm điểm sửa.** Dùng `graphify query "<mô tả việc>"` và `graphify def <tên>`, rồi đọc đúng các dòng chúng trỏ tới. Điểm sửa là các file và hàm sẽ đổi.
+4. **Đo.**
+   - Mỗi file sẽ sửa: `graphify affected <file> --depth 2`.
+   - Mỗi hàm sẽ đổi chữ ký hay hành vi: `graphify callers <file>:<tên> --depth 2`. Tính cả các dòng lệnh này báo "graph-miss" (rg thấy mà đồ thị thiếu). Lệnh báo "ambiguous" thì chạy lại với đúng `<file>:<tên>` nó liệt kê.
+5. **Quy đổi.**
+   - Đếm theo file, bỏ trùng: kết quả `affected` có cả dòng file lẫn dòng hàm của cùng một file.
+   - File test trong kết quả thành danh sách "test sẽ chạy", không tính vào vùng ảnh hưởng.
+   - Mỗi file còn lại gán vào một module theo bảng "Module ↔ chức năng" của `docs/code.md`. File không thuộc dòng nào tính là một module riêng, ghi "chưa có trong code.md".
+   - CN bị ảnh hưởng lấy từ cột CN của các module đó.
+   - Đối chiếu mục "Vùng dùng chung" của `docs/code.md` với điểm sửa và vùng ảnh hưởng.
+   - Contract: việc có đổi hình dạng request/response, type dùng chung, schema DB hay quyền không.
+6. **Kết quả.** Một khối đúng các dòng sau. Dòng nào không có gì thì ghi "không", không bỏ dòng:
+
+```
+Phạm vi ảnh hưởng
+- Điểm sửa: <file:dòng, tên hàm>
+- Vùng ảnh hưởng: <N> file, <M> module (<tên module>)
+- CN bị ảnh hưởng: <CN-xx, …> / không
+- Vùng dùng chung: <mục bị chạm> / không
+- Contract: không đổi / đổi <gì>
+- Test sẽ chạy: <file test> / không có
+- Đo bằng: graphify / GitNexus / Grep
+```
+
+Đo bằng Grep thì kết quả kém chắc hơn đồ thị: nói rõ điều đó với người dùng.

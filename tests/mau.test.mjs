@@ -69,3 +69,39 @@ test('mẫu PR việc lẻ: dòng đầu ghi mã việc và làn', () => {
   const firstLine = read('pr-nho-vua.md').split(/\r?\n/).find((line) => line.trim() !== '');
   assert.match(firstLine, /^Việc: TF-<id> · Làn: /);
 });
+
+const readPlugin = (path) => readFileSync(`plugins/quy-trinh/${path}`, 'utf8');
+const laneRow = (lane) => read('claude-md.md').split(/\r?\n/).find((line) => line.startsWith(`| **${lane}**`));
+
+test('quy tắc chung: mục đo phạm vi ảnh hưởng dùng graphify', () => {
+  const rules = readPlugin('quy-tac-chung.md');
+  assert.ok(rules.includes('## 7. Đo phạm vi ảnh hưởng'));
+  for (const s of ['graphify update .', 'graphify affected', 'graphify callers', 'Đo bằng']) assert.ok(rules.includes(s), s);
+});
+test('mẫu code.md: có mục vùng dùng chung, ghi chú của lead thành mục 7', () => {
+  const code = read('code.md');
+  assert.ok(code.includes('## 5. Vùng dùng chung'));
+  assert.ok(code.includes('## 7. Ghi chú của lead'));
+});
+test('skill code-md: điền vùng dùng chung từ GRAPH_REPORT.md, đủ 7 mục', () => {
+  const skill = readPlugin('skills/code-md/SKILL.md');
+  assert.ok(skill.includes('GRAPH_REPORT.md'));
+  assert.ok(skill.includes('đủ 7 mục'));
+});
+test('skill khoi-tao: bỏ graphify-out/ khỏi git, nhắc cài graphify', () => {
+  const skill = readPlugin('skills/khoi-tao/SKILL.md');
+  assert.ok(skill.includes('graphify-out/'));
+  assert.ok(skill.includes('uv tool install graphifyy'));
+});
+test('skill spec: mục 8 điền theo cách đo chung', () => {
+  assert.ok(readPlugin('skills/spec/SKILL.md').includes('`quy-tac-chung.md` mục 7'));
+});
+test('mẫu mục CLAUDE.md: làn xếp theo phạm vi ảnh hưởng', () => {
+  assert.ok(laneRow('Nhỏ').includes('một module'), laneRow('Nhỏ'));
+  assert.ok(laneRow('Vừa').includes('vùng dùng chung'), laneRow('Vừa'));
+});
+test('mẫu PR việc lẻ: có khối phạm vi ảnh hưởng', () => {
+  const pr = read('pr-nho-vua.md');
+  assert.ok(pr.includes('## Phạm vi ảnh hưởng'));
+  assert.ok(pr.includes('Đo bằng'));
+});

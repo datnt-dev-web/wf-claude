@@ -23,6 +23,7 @@ Kết quả là các file sau, đều nằm trong repo dự án và được com
 | `.github/workflows/kiem-tra-pr.yml` | mới | mẫu `${CLAUDE_PLUGIN_ROOT}/ci/kiem-tra-pr.yml` |
 | `docs/chuc-nang/.gitkeep` | mới | khung thư mục spec |
 | `CLAUDE.md` | thêm mục, hoặc tạo mới | `${CLAUDE_PLUGIN_ROOT}/mau/claude-md.md` |
+| `.gitignore` | thêm dòng `graphify-out/`, hoặc tạo mới | bước 3g |
 
 ## 1. Xem repo
 - Đọc `CLAUDE.md`, README, `package.json` (và `package.json` của từng thư mục con nếu là monorepo), Makefile, `.github/workflows/*`.
@@ -84,18 +85,21 @@ Chuyển sang branch tài liệu (`quy-tac-chung.md` mục 5) trước, rồi m�
 
 **f. `CLAUDE.md`**: thêm toàn bộ nội dung `${CLAUDE_PLUGIN_ROOT}/mau/claude-md.md` vào cuối file, giữ nguyên chữ, kể cả mục "Khi dùng superpowers trong dự án này". `CLAUDE.md` đã có mục `## Quy trình làm việc (plugin \`quy-trinh\`)` thì thay mục đó, không thêm lần hai. Phần `CLAUDE.md` có từ trước (ngoài mục vừa thêm) còn chỗ nào bảo dùng `phat-trien-module` thì chỉ ra cho lead, không tự xóa.
 
+**g. `.gitignore`**: thêm dòng `graphify-out/` (đồ thị code mà các skill dùng để đo phạm vi ảnh hưởng; mỗi máy tự dựng). File đã có dòng này thì không thêm; chưa có file thì tạo.
+
 ## 4. Workflow deploy
 Tìm trong `.github/workflows/` workflow chạy khi `push` vào `baseBranch` và có bước deploy. Có thì đọc `${CLAUDE_PLUGIN_ROOT}/ci/chan-deploy.md`, trình đoạn sẽ thêm (job `kiem-tra` và dòng `needs: kiem-tra`), rồi hỏi lead. Chỉ sửa khi lead đồng ý, vì đây là cấu hình deploy. Không có workflow như vậy thì bỏ qua bước này.
 
 ## 5. Kiểm
 - `node scripts/quy-trinh/soat-ac.mjs` phải in `Soát AC: không có CN nào có plan.md` và thoát 0. Thoát khác 0 thì đọc lỗi, sửa `.claude/quy-trinh.json`, chạy lại.
+- `graphify --version`: chạy được thì ghi phiên bản để báo lead; không chạy được thì ghi "chưa cài graphify". Không tự cài.
 - `.claude/settings.json` và `.claude/quy-trinh.json` parse được bằng `node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" <file>`.
 
 ## 6. Báo lead, rồi commit
 Gửi lead một tin gồm:
 1. Bảng file mới và file sửa (như bảng đầu skill), cùng các lệnh đã chọn cho CI.
 2. Việc lead làm tay trên TaskFlow: gắn repo GitHub vào dự án, và đặt **nhánh xong** (`doneBranch`) đúng bằng `baseBranch`. Hai nhánh lệch nhau thì PR merge xong không đóng được việc. MCP không đọc được cài đặt này, nên skill chỉ nhắc được.
-3. Việc của mỗi thành viên, một lần cho mỗi máy: cài MCP `taskflow` theo README của TaskFlow. Khi mở repo và tin cậy thư mục, Claude Code đề nghị cài plugin `quy-trinh` (kèm `superpowers`) nhờ khai báo trong `.claude/settings.json`.
+3. Việc của mỗi thành viên, một lần cho mỗi máy: cài MCP `taskflow` theo README của TaskFlow, và cài graphify bằng `uv tool install graphifyy` để Claude đo phạm vi ảnh hưởng của việc (thiếu graphify thì Claude đo bằng Grep, kém chắc hơn). Máy lead chưa có graphify thì nói luôn ở đây. Khi mở repo và tin cậy thư mục, Claude Code đề nghị cài plugin `quy-trinh` (kèm `superpowers`) nhờ khai báo trong `.claude/settings.json`.
 4. Bước kế: `/quy-trinh:wiki <file yêu cầu của khách>`, và `/quy-trinh:code-md` nếu repo đã có code.
 5. Câu hỏi: "Commit các file trên vào `<branch>`?"
 

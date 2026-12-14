@@ -60,6 +60,7 @@ Trước khi viết mục 7 (thiết kế kỹ thuật), xếp mỗi quyết đ�
 Theo khuôn, kèm các điều sau:
 - Dòng `> Story:` ghi `(chưa giao)`; `/quy-trinh:giao-viec` sẽ điền.
 - Dòng `> Loại:` là `Gọn` khi có đủ mọi bằng chứng liệt kê trên dòng đó của khuôn; thiếu một điều thì `Đầy đủ`. Spec Gọn vẫn bắt buộc có bảng AC.
+- Mục 8: đo phạm vi ảnh hưởng theo `quy-tac-chung.md` mục 7 cho những file có sẵn mà CN sẽ sửa. Cột "Nơi bị ảnh hưởng" lấy `file:dòng` từ kết quả đo. Mục nào thuộc vùng dùng chung của `docs/code.md` thì rủi ro ít nhất là Vừa. Repo chưa có code thì ghi "Chưa có code".
 - Chỗ Claude tự chốt ghi `(quyết định của Claude)` ở mục 6.
 - Điền cột Spec của CN trong bảng chức năng của wiki: `chuc-nang/CN-xx-<slug>/spec.md`.
 

@@ -4,7 +4,7 @@
 
 <!--
 `/quy-trinh:code-md` viết lại phần ngoài khối tay khi làm mới.
-Khối tay nằm giữa hai dòng chú thích HTML "tay" và "/tay" (xem mục 6): đó là phần lead viết tay, skill giữ nguyên, không ghi đè.
+Khối tay nằm giữa hai dòng chú thích HTML "tay" và "/tay" (xem mục 7): đó là phần lead viết tay, skill giữ nguyên, không ghi đè.
 -->
 
 ## 1. Cây thư mục
@@ -27,7 +27,12 @@ Khối tay nằm giữa hai dòng chú thích HTML "tay" và "/tay" (xem mục 6
 | Helper | File | Dùng khi |
 | --- | --- | --- |
 
-## 5. Lệnh chạy và test
+## 5. Vùng dùng chung
+Sửa một thứ ở đây thì nhiều module bị ảnh hưởng: việc chạm mục này ít nhất là làn Vừa.
+| Thứ dùng chung | File | Vì sao chung |
+| --- | --- | --- |
+
+## 6. Lệnh chạy và test
 | Việc | Lệnh |
 | --- | --- |
 | Cài | … |
@@ -35,7 +40,7 @@ Khối tay nằm giữa hai dòng chú thích HTML "tay" và "/tay" (xem mục 6
 | Test | … |
 | Soát AC | `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]` |
 
-## 6. Ghi chú của lead
+## 7. Ghi chú của lead
 <!-- tay -->
 <Phần lead viết tay: quyết định kiến trúc, chỗ dễ sai, quy ước riêng.>
 <!-- /tay -->

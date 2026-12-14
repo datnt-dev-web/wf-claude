@@ -189,7 +189,7 @@ function main(argv) {
 
   const files = {
     'package.json': `${JSON.stringify({ name: 'dat-phong-hop', private: true, type: 'module', scripts: { test: 'node --test "tests/**/*.test.mjs"', lint: 'node --check src/app.mjs && node --check src/bookings.mjs' } }, null, 2)}\n`,
-    '.gitignore': 'node_modules/\n',
+    '.gitignore': initialized ? 'node_modules/\ngraphify-out/\n' : 'node_modules/\n',
     'src/app.mjs': APP_MJS,
     'src/bookings.mjs': BOOKINGS_MJS,
     'tests/app.test.mjs': APP_TEST,
