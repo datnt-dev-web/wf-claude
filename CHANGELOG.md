@@ -10,4 +10,5 @@ Bản đầu. Chạy thử với `superpowers` 7.0.2.
 - `scripts/soat-ac.mjs`: soát YC → AC → test, AC đã bỏ, `--plan`, `--ma-tran` (bảng truy vết cho thân PR), `--version`.
 - `scripts/ten-branch.mjs`: tên branch theo mã TF, khớp quy tắc của TaskFlow.
 - `ci/kiem-tra-pr.yml`: CI báo kết quả soát AC trên PR.
+- Chưa có: chuyển CN từ Demo sang Thật (thiết kế 5.9), để 0.2.0.
 - Kiểm thử: `npm test`, dự án thử `tests/fixture/tao-du-an-thu.mjs` (`--demo`, `--chua-khoi-tao`, `--da-merge`) và MCP `taskflow` giả `tests/fixture/taskflow-gia.mjs`.

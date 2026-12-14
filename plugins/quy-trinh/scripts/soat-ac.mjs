@@ -239,15 +239,29 @@ export function listTestFiles(rootDir, testFiles) {
     .sort();
 }
 
+// Mã AC chỉ nằm trong chú thích không phải là test.
+const COMMENT_LINE = /^\s*(\/\/|\/\*|\*|#)/;
+
+// Formatter hay đẩy tên todo dài xuống dòng riêng, nên xét cả dòng mở lời gọi ngay trước đó.
+function isTodo(lines, index) {
+  if (lines[index].includes('.todo(')) return true;
+  for (let i = index - 1; i >= 0; i -= 1) {
+    const prev = lines[i].trim();
+    if (prev) return prev.endsWith('.todo(');
+  }
+  return false;
+}
+
 export function scanTestRefs(rootDir, files, cn) {
   const pattern = new RegExp(`\\b${escapeRegExp(cn)}/(AC-\\d{2,})\\b`, 'g');
   const refs = new Map();
   for (const file of files) {
     const lines = readFileSync(join(rootDir, file), 'utf8').normalize('NFC').split(/\r?\n/);
     lines.forEach((text, index) => {
+      if (COMMENT_LINE.test(text)) return;
       for (const match of text.matchAll(pattern)) {
         const list = refs.get(match[1]) ?? [];
-        list.push({ file, line: index + 1, todo: text.includes('.todo(') });
+        list.push({ file, line: index + 1, todo: isTodo(lines, index) });
         refs.set(match[1], list);
       }
     });

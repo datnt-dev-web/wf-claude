@@ -67,7 +67,8 @@ Tự làm từng task theo thứ tự trong plan, không gọi `executing-plans`
 
 ### 3.4 Cuối CN
 - Chế độ Thật: lượt review cả nhánh. Lỗi nặng thì sửa xong mới đi tiếp.
-- Toàn bộ test (chế độ Demo: test của CN), rồi `node scripts/quy-trinh/soat-ac.mjs CN-xx` ở chế độ chặt: còn todo là lỗi.
+- AC còn ghi `Chờ TF-<story hoặc một task con của nó> (X)` mà đã có test: đổi "Kiểm bằng" thành `X`.
+- Toàn bộ test (chế độ Demo: test của CN), rồi `node scripts/quy-trinh/soat-ac.mjs CN-xx` ở chế độ chặt: còn todo là lỗi; còn dòng `CHỜ` nhắc mã story hoặc task con của nó thì chưa xong.
 - Đi qua checklist kiểm tay của spec cùng người làm (chế độ Demo: chạy app, đi tay luồng chính trên giao diện).
 - Ghi `Pass (<DD-MM-YYYY>)` vào cột Kết quả của spec cho từng AC đã kiểm (tự động hay tay).
 - Thêm module mới thì sửa `docs/code.md`. Commit các thay đổi này với mã task con của phase cuối.

@@ -184,6 +184,7 @@ test('skill plan: đọc dòng Spec của story, phủ lên writing-plans, task 
   const skill = readSkill('plan');
   assert.match(skill, /^argument-hint: "TF-<id>"$/m);
   for (const text of [
+    'bước cuối của task là đổi "Kiểm bằng" thành `X`',
     'PR tài liệu chưa merge',
     'scripts/ten-branch.mjs',
     '--no-track',
@@ -207,6 +208,7 @@ test('skill code: xếp làn trước, phủ lên executing-plans, mã TF trong 
   const skill = readSkill('code');
   assert.match(skill, /^argument-hint: "\[TF-<id> \| P1\.2\]"$/m);
   for (const text of [
+    'còn dòng `CHỜ` nhắc mã story hoặc task con của nó thì chưa xong',
     'quy-tac-chung.md` mục 7',
     'superpowers:executing-plans',
     'superpowers:subagent-driven-development',

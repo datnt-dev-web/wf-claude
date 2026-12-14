@@ -38,3 +38,22 @@ test('quét mã CN/AC trong tên test: phân biệt hoa thường, đủ số 0,
   assert.deepEqual(refs.get('AC-01'), [{ file: 'tests/a.test.mjs', line: 1, todo: true }]);
   assert.equal(refs.get('AC-02')[0].todo, false);
 });
+
+test('todo xuống dòng vẫn là todo; mã AC trong chú thích không tính là test', () => {
+  const SRC = [
+    'it.todo(',
+    "  'CN-02/AC-01: todo bị formatter xuống dòng',",
+    ');',
+    '// CN-02/AC-03 chưa viết test, chỉ là chú thích',
+    ' * CN-02/AC-04 trong khối chú thích',
+    "# CN-02/AC-05 chú thích kiểu python",
+    "it('CN-02/AC-02: test thật', () => {});",
+  ].join('\n');
+  const root = makeRepo({ 'a.spec.ts': SRC });
+  const refs = scanTestRefs(root, ['a.spec.ts'], 'CN-02');
+  assert.deepEqual(refs.get('AC-01'), [{ file: 'a.spec.ts', line: 2, todo: true }]);
+  assert.deepEqual(refs.get('AC-02'), [{ file: 'a.spec.ts', line: 7, todo: false }]);
+  assert.equal(refs.has('AC-03'), false);
+  assert.equal(refs.has('AC-04'), false);
+  assert.equal(refs.has('AC-05'), false);
+});

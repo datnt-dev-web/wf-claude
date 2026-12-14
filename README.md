@@ -23,7 +23,7 @@ Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
 - `ci/kiem-tra-pr.yml`: workflow CI mẫu. `khoi-tao` điền các lệnh của dự án (cài, lint, test) vào; sau đó là soát AC và kiểm tiêu đề PR có mã TF.
 - Hook kiểm tên branch: chặn Claude Code tạo branch thiếu mã `TF-<id>`, vì webhook của TaskFlow chỉ gắn branch, commit, PR vào việc qua mã này.
 
-Đã thiết kế, chưa làm: luồng khách đổi yêu cầu theo mã TF; soát AC kiểm thêm YC → AC và in bảng truy vết.
+Đã thiết kế, chưa làm (dự kiến 0.2.0): chuyển một CN đã làm ở chế độ Demo sang Thật bằng một story "Bổ sung test". Hiện lead tạo story đó bằng tay trên TaskFlow, và thành viên thêm phase mới vào `plan.md` có sẵn.
 
 ## Cài cho thành viên
 

@@ -46,7 +46,7 @@ Một story là một CN. Người nhận story lập plan, tạo và sở hữu
 
 **Đã có `plan.md`:** không viết lại. So plan với spec:
 - AC kiểm tự động chưa có task nào trong bảng "Phủ AC" thì thêm task cho nó.
-- Story có `TF-<đổi>`: đọc dòng `TF-<đổi>` ở mục 9 của spec để biết AC thêm, sửa, bỏ. Thêm **một phase mới** gồm các task cho đúng các AC đó, không sửa phase đã có. AC sửa: task sửa test đang có cho khớp Then mới (giá trị mong đợi lấy từ spec). AC thêm: task như AC thường. AC bỏ (`Chờ TF-<story này> (bỏ)`): task gỡ test mang mã đó rồi đổi "Kiểm bằng" thành `Không (bỏ, TF-<đổi>)`. Story là story mới trên CN đã merge (dòng `Theo:`): phase mới thêm vào `plan.md` sẵn có, và dòng `> Story:` đầu plan thêm mã story này.
+- Story có `TF-<đổi>`: đọc dòng `TF-<đổi>` ở mục 9 của spec để biết AC thêm, sửa, bỏ. Thêm **một phase mới** gồm các task cho đúng các AC đó, không sửa phase đã có. AC sửa: task sửa test đang có cho khớp Then mới (giá trị mong đợi lấy từ spec). AC thêm: task như AC thường. AC thêm hoặc sửa đang ghi `Chờ TF-<story này> (X)`: bước cuối của task là đổi "Kiểm bằng" thành `X`, để CI soát AC đó từ khi merge. AC bỏ (`Chờ TF-<story này> (bỏ)`): task gỡ test mang mã đó rồi đổi "Kiểm bằng" thành `Không (bỏ, TF-<đổi>)`. Story là story mới trên CN đã merge (dòng `Theo:`): phase mới thêm vào `plan.md` sẵn có, và dòng `> Story:` đầu plan thêm mã story này.
 - Sau đó sang bước 4.
 
 **Chưa có `plan.md`:** gọi `superpowers:writing-plans` để viết, với các điểm phủ lên sau (mục "Khi dùng superpowers trong dự án này" của `CLAUDE.md` ghi cùng các điểm này):
