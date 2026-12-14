@@ -1,0 +1,31 @@
+# Kiểm mỗi PR vào nhánh gốc: lệnh của dự án, soát AC (mỗi AC kiểm tự động phải có test) và mã TF trong tiêu đề.
+# Sinh bởi /quy-trinh:khoi-tao từ mẫu của plugin quy-trinh. Kết quả hiện ở tab Phát triển của TaskFlow.
+name: Kiểm tra PR
+
+on:
+  pull_request:
+    branches: [__BASE_BRANCH__]
+
+permissions:
+  contents: read
+
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # __LENH__
+
+      - name: Soát AC
+        run: node scripts/quy-trinh/soat-ac.mjs
+
+      - name: Tiêu đề PR có mã TF
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: '[[ "$PR_TITLE" =~ TF-[0-9]+ ]] || { echo "::error::Tiêu đề PR thiếu mã TF-<id>"; exit 1; }'
