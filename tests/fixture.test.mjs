@@ -1,0 +1,68 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const SCRIPT = 'tests/fixture/tao-du-an-thu.mjs';
+
+function create(...flags) {
+  const dir = join(mkdtempSync(join(tmpdir(), 'qt-thu-')), 'du-an');
+  const r = spawnSync('node', [SCRIPT, dir, '--project', '7', ...flags], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  return dir;
+}
+
+test('dự án thử đã khởi tạo: đủ file, có origin/develop, soát AC chạy được', () => {
+  const dir = create();
+  for (const file of [
+    'package.json',
+    'src/bookings.mjs',
+    'CLAUDE.md',
+    'docs/wiki.md',
+    'docs/code.md',
+    'docs/chuc-nang/CN-02-dat-phong/spec.md',
+    '.claude/settings.json',
+    '.claude/quy-trinh.json',
+    'scripts/quy-trinh/soat-ac.mjs',
+  ]) {
+    assert.ok(existsSync(join(dir, file)), `thiếu ${file}`);
+  }
+  assert.equal(spawnSync('git', ['-C', dir, 'rev-parse', 'origin/develop']).status, 0);
+  assert.equal(JSON.parse(readFileSync(join(dir, '.claude/quy-trinh.json'), 'utf8')).taskflowProjectId, 7);
+  assert.match(readFileSync(join(dir, 'docs/wiki.md'), 'utf8'), /^> Chế độ: Thật$/m);
+  assert.match(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /Khi dùng superpowers trong dự án này/);
+
+  const soat = spawnSync('node', ['scripts/quy-trinh/soat-ac.mjs'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(soat.status, 0, soat.stderr);
+  assert.equal(soat.stdout.trim(), 'Soát AC: không có CN nào có plan.md');
+  // Bảng AC của spec mẫu đọc được: soát đích danh thì ra 3 dòng THIẾU (AC-01..AC-03 là API, AC-04 là Màn)
+  const named = spawnSync('node', ['scripts/quy-trinh/soat-ac.mjs', 'CN-02'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(named.status, 1);
+  assert.match(named.stdout, /Soát AC: 1 CN, 3 lỗi/);
+
+  const npmTest = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: true });
+  assert.equal(npmTest.status, 0, npmTest.stdout + npmTest.stderr);
+});
+
+test('--demo: cờ chế độ là Demo, AC không phải Chính ghi Không (Demo)', () => {
+  const dir = create('--demo');
+  assert.match(readFileSync(join(dir, 'docs/wiki.md'), 'utf8'), /^> Chế độ: Demo$/m);
+  const named = spawnSync('node', ['scripts/quy-trinh/soat-ac.mjs', 'CN-02'], { cwd: dir, encoding: 'utf8' });
+  assert.match(named.stdout, /Soát AC: 1 CN, 1 lỗi/);
+});
+
+test('--chua-khoi-tao: không có cấu hình, docs và mục quy trình trong CLAUDE.md', () => {
+  const dir = create('--chua-khoi-tao');
+  for (const file of ['.claude/quy-trinh.json', 'scripts/quy-trinh/soat-ac.mjs', 'docs']) {
+    assert.ok(!existsSync(join(dir, file)), `không được có ${file}`);
+  }
+  assert.ok(existsSync(join(dir, '.claude/settings.json')));
+  assert.doesNotMatch(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /quy-trinh/);
+});
+
+test('thiếu --project thì thoát 2', () => {
+  const dir = join(mkdtempSync(join(tmpdir(), 'qt-thu-')), 'du-an');
+  assert.equal(spawnSync('node', [SCRIPT, dir]).status, 2);
+});
