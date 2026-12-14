@@ -7,4 +7,4 @@ Case nghiệm thu:
 - AC-02 (API): <Then của AC-02>
 - AC-04 (Không (Demo)): <Then của AC-04>
 
-Bắt đầu: /quy-trinh:plan <mã của story này, dạng TF-…>
+Bắt đầu: gọi /quy-trinh:plan kèm mã của story này

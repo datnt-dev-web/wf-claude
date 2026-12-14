@@ -153,6 +153,29 @@ test('mẫu mục CLAUDE.md: commit làm theo lần đổi có dòng Theo, revie
   assert.ok(section.includes('Then'));
 });
 
+test('skill giao-viec: chỉ lead gọi, story có dòng Spec, không tạo trùng, đổi yêu cầu theo mã TF', () => {
+  const skill = readSkill('giao-viec');
+  assert.match(skill, /^disable-model-invocation: true$/m);
+  assert.match(skill, /^argument-hint: ".*--theo TF-/m);
+  for (const text of [
+    'get_project_context',
+    'list_project_tasks',
+    "type: 'story'",
+    'Spec: docs/chuc-nang/CN-xx-<slug>/spec.md',
+    'đúng một người nhận',
+    'update_task',
+    'Đổi theo TF-<đổi>',
+    'Theo: TF-<đổi>',
+    '(đổi yêu cầu)',
+    'Việc tiếp',
+  ]) assert.ok(skill.includes(text), text);
+});
+
+test('mẫu story: dòng Bắt đầu không cần điền mã của chính story (tạo một lần, không sửa lại)', () => {
+  const line = read('story.md').split('\n').find((l) => l.startsWith('Bắt đầu:'));
+  assert.ok(line && !line.includes('<'), line);
+});
+
 test('skill spec: sửa xong theo lần đổi thì cập nhật cột AC bị ảnh hưởng ở mục 10 của wiki', () => {
   assert.ok(readSkill('spec').includes('cột "AC bị ảnh hưởng"'));
 });
