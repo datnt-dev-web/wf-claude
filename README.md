@@ -42,7 +42,7 @@ Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
    Lệnh đầu cần vì `superpowers` nằm ở marketplace chính thức, và marketplace này không tự có khi cài bằng lệnh.
 4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.1.0`.
 
-Các lệnh ở bước 3 chưa được thử trên một máy sạch.
+Các lệnh ở bước 3 đã thử ngày 15-12-2026 trên cấu hình Claude Code trống (`CLAUDE_CONFIG_DIR` mới): `quy-trinh` 0.1.0 cài kèm `superpowers` 7.0.2.
 
 Bản `superpowers` đã chạy thử cùng plugin: 7.0.2. Khi `superpowers` lên bản lớn, người giữ plugin chạy lại các kịch bản của `plan` và `code` (mục Phát triển) trước khi báo nhóm cập nhật.
 
