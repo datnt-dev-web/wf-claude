@@ -34,6 +34,7 @@
     .brief { background: #ffffff; border: 1px solid var(--color-rule); border-radius: 6px; padding: 1rem 1.25rem; font-size: 0.9rem; line-height: 1.6; max-width: 880px; margin-bottom: 0.75rem; }
     .brief b { font-weight: 600; }
     .table-wrap { width: 100%; overflow-x: auto; }
+    pre + .table-wrap, .table-wrap + .note, .table-wrap + pre { margin-top: 1rem; }
     table { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: 0.85rem; }
     th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--color-rule); vertical-align: top; }
     th { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); }
@@ -93,7 +94,7 @@
     <p class="eyebrow">Quy trình · plugin quy-trinh 0.1.0</p>
     <h1>Quy trình giao việc theo bộ skill dùng chung</h1>
     <p class="lede">Trang này dành cho cả nhóm. <b>Lead</b> viết tài liệu (wiki, spec) và giao story trên TaskFlow. <b>Thành viên</b> nhận story rồi gọi hai lệnh để Claude lập plan, viết test, code và mở PR theo cùng một khuôn. Mã <code>TF-&lt;id&gt;</code> đi từ story tới branch, commit và PR, nhờ vậy TaskFlow tự cập nhật tiến độ.</p>
-    <p class="toc"><a href="#bat-dau">Bắt đầu nhanh</a> · <a href="#chon-lan">Chọn làn</a> · <a href="#cai-dat">Cài một lần</a> · <a href="#vong-lam-viec">Một vòng làm việc</a> · <a href="#quy-tac">Quy tắc</a> · <a href="#hoi-nhanh">Hỏi nhanh</a> · <a href="#h1">1 · Tổng quan</a> · <a href="#h2">2 · Mã TF</a> · <a href="#h3">3 · Test tự động</a> · <a href="#h4">4 · code.md</a> · <a href="#h5">5 · Ví dụ</a> · <a href="#h6">Bảng mã</a></p>
+    <p class="toc"><a href="#bat-dau">Bắt đầu nhanh</a> · <a href="#chon-lan">Chọn làn</a> · <a href="#cai-dat">Cài một lần</a> · <a href="#vong-lam-viec">Một vòng làm việc</a> · <a href="#quy-tac">Quy tắc</a> · <a href="#hoi-nhanh">Hỏi nhanh</a> · <a href="#doi-yeu-cau">Khách đổi yêu cầu</a> · <a href="#truy-vet">Truy vết</a> · <a href="#h1">1 · Tổng quan</a> · <a href="#h2">2 · Mã TF</a> · <a href="#h3">3 · Test tự động</a> · <a href="#h4">4 · code.md</a> · <a href="#h5">5 · Ví dụ</a> · <a href="#h6">Bảng mã</a></p>
 
     <h2 id="bat-dau">Bắt đầu nhanh: bạn gọi lệnh nào</h2>
     <p class="note">Mọi lệnh gõ trong Claude Code, ở thư mục repo dự án. Dòng đầu mỗi kết quả in phiên bản plugin, ví dụ <code>quy-trinh 0.1.0</code>, để biết ai đang dùng bản cũ.</p>
@@ -209,17 +210,77 @@ Phạm vi ảnh hưởng
       <li><b>Giữ nguyên tên test</b> <code>CN-xx/AC-yy: …</code> (làn Vừa, Lớn). Lệnh soát AC dựa vào tên này để biết AC nào đã có test.</li>
       <li><b>Giá trị mong đợi chép từ bảng AC</b>, không chép từ kết quả code đang chạy.</li>
       <li><b>Thêm module mới thì sửa <code>docs/code.md</code></b> trong cùng PR.</li>
+      <li><b>Làm theo một lần khách đổi yêu cầu</b> (mô tả việc có <code>Theo: TF-…</code> hoặc <code>Đổi theo TF-…</code>): thân commit thêm dòng <code>Theo: TF-&lt;lần đổi&gt;</code>. Không ghi mã đó vào tiêu đề PR hay tên branch.</li>
     </ul>
 
     <h2 id="hoi-nhanh">Hỏi nhanh</h2>
     <dl class="faq">
-      <div><dt>CI đỏ ở bước soát AC?</dt><dd>Đọc dòng lỗi. <code>THIẾU CN-02/AC-03 (API): chưa có test</code> là AC chưa có test; <code>CÒN TODO</code> là còn dòng <code>it.todo</code>; <code>THỪA</code> là có test mang mã AC mà spec không có. Gọi <code>/quy-trinh:code</code> để làm nốt. Đạt thì lệnh in <code>Soát AC: 1 CN, đạt</code>.</dd></div>
+      <div><dt>CI đỏ ở bước soát AC?</dt><dd>Đọc dòng lỗi. <code>THIẾU CN-02/AC-03 (API): chưa có test</code> là AC chưa có test; <code>CÒN TODO</code> là còn dòng <code>it.todo</code>; <code>THỪA</code> là có test mang mã AC mà spec không có; <code>ĐÃ BỎ</code> là AC đã bỏ mà còn test, gỡ test đi. <code>YC THIẾU</code>, <code>YC CŨ</code> là spec chưa khớp wiki: báo lead. Gọi <code>/quy-trinh:code</code> để làm nốt. Đạt thì lệnh in <code>Soát AC: 1 CN, đạt</code>.</dd></div>
       <div><dt><code>/quy-trinh:plan</code> báo PR tài liệu chưa merge?</dt><dd>Spec của story chưa có trên <code>develop</code>. Nhắc lead merge PR tài liệu của đợt rồi gọi lại.</dd></div>
       <div><dt>Đổi máy hoặc đổi người giữa chừng?</dt><dd>Tiến độ nằm trong <code>plan.md</code> (các bước đã tích <code>- [x]</code>) trên branch story. Đổi người thì lead gọi lại <code>/quy-trinh:giao-viec CN-02</code>; người mới gọi <code>/quy-trinh:plan TF-202</code>, Claude lấy branch có sẵn và làm tiếp.</dd></div>
       <div><dt>Story chờ một việc khác chưa xong?</dt><dd><code>plan</code> nhắc nhưng không chặn. Hỏi lead nên chờ hay làm song song.</dd></div>
-      <div><dt>Spec đổi khi đang làm?</dt><dd>Lead sửa spec qua PR tài liệu. Bạn gọi lại <code>/quy-trinh:plan TF-202</code>: plan được sửa và chỉ phase mới có task con mới. Phase bị bỏ thì bạn tự xử lý trên TaskFlow.</dd></div>
+      <div><dt>Spec đổi khi đang làm?</dt><dd>Story của bạn có thêm dòng <code>Đổi theo TF-320: AC-…</code>. Chờ lead merge PR tài liệu <code>TF-320</code>, kéo <code>develop</code> vào branch story, rồi gọi lại <code>/quy-trinh:plan TF-202</code>: plan thêm task cho các AC đổi, chỉ phase mới có task con mới. Commit làm các AC đó thêm dòng <code>Theo: TF-320</code>. Phase bị bỏ thì bạn tự xử lý trên TaskFlow.</dd></div>
       <div><dt>Không thấy lệnh <code>/quy-trinh:…</code>, hoặc báo thiếu <code>superpowers</code>?</dt><dd>Xem lại phần cài ở trên. Thiếu <code>superpowers</code> thì chạy <code>claude plugin install superpowers@claude-plugins-official</code> rồi mở lại Claude Code.</dd></div>
     </dl>
+
+    <h2 id="doi-yeu-cau">Khi khách đổi yêu cầu</h2>
+    <p class="note">Mỗi lần khách đổi là <b>một việc trên TaskFlow</b>, tên <code>Tài liệu · đổi yêu cầu &lt;tóm tắt&gt;</code>. Mã của việc đó (ví dụ <code>TF-320</code>) đi theo mọi thay đổi kéo theo, không có hệ mã riêng. Webhook đọc mọi dòng của commit nhưng chỉ đọc tiêu đề và tên branch của PR, nên tab Phát triển của <code>TF-320</code> hiện cả PR tài liệu lẫn mọi commit code có dòng <code>Theo: TF-320</code>. YC và AC không bao giờ bị xóa hay đánh lại số.</p>
+<pre>Lead     /quy-trinh:wiki Khách nhắn Zalo 14-12: "Cho đặt chồng giờ nếu cùng một người đặt"
+         việc      TF-320 · Tài liệu · đổi yêu cầu đặt chồng giờ
+         branch    feature/TF-320-tai-lieu-doi-yeu-cau-dat-chong-gio
+         wiki §3   YC-02  Trạng thái: Thay bởi YC-05 (TF-320)
+                   YC-05  Nguồn: TF-320 · Zalo · 14-12-2026
+         wiki §10  TF-320 | CN-02 · đã merge | sửa AC-02 | việc tiếp TF-325
+Lead     /quy-trinh:giao-viec CN-02 --theo TF-320   → TF-325 "Cho đặt chồng giờ (đổi yêu cầu)"
+                                                       mô tả: Theo: TF-320 · phụ thuộc TF-320
+Lead     /quy-trinh:spec CN-02    AC-02  Kiểm bằng: Chờ TF-325 (API)
+                                  §9     14-12-2026 · TF-320: sửa AC-02
+         PR  TF-320: Tài liệu đổi yêu cầu đặt chồng giờ      merge → TF-320 xong
+
+Nam      /quy-trinh:code TF-325
+         branch    feature/TF-325-cho-dat-chong-gio-doi-yeu-cau
+         commit    TF-325: cho đặt chồng giờ khi cùng người đặt
+                   Theo: TF-320                      → hiện ở tab Phát triển của TF-320
+         PR        TF-325: Cho đặt chồng giờ               merge → TF-325 xong</pre>
+    <div class="table-wrap">
+      <table class="loop-table">
+        <thead><tr><th>CN bị đổi đang</th><th>Lead làm tiếp (trên branch TF-320)</th><th>Người làm</th></tr></thead>
+        <tbody>
+          <tr><td>Chưa có spec</td><td>Không cần gì: spec viết sau, theo wiki mới</td><td>—</td></tr>
+          <tr><td>Có spec, chưa giao</td><td><code>/quy-trinh:spec CN-xx</code> sửa AC</td><td>—</td></tr>
+          <tr><td>Đang làm</td><td><code>/quy-trinh:giao-viec CN-xx --theo TF-320</code> thêm dòng <code>Đổi theo TF-320: AC-…</code> vào story, rồi <code>/quy-trinh:spec CN-xx</code></td><td>Sau khi PR TF-320 merge: kéo <code>develop</code> vào branch story, gọi lại <code>/quy-trinh:plan TF-&lt;story&gt;</code></td></tr>
+          <tr><td>Đã merge</td><td><code>/quy-trinh:giao-viec CN-xx --theo TF-320</code> tạo việc mới, rồi <code>/quy-trinh:spec CN-xx</code> ghi <code>Chờ TF-&lt;việc mới&gt; (…)</code></td><td><code>/quy-trinh:code TF-&lt;việc mới&gt;</code>; việc mới là story thì qua <code>plan</code> trước</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Tình trạng CN lấy từ repo: có <code>plan.md</code> trên <code>develop</code> là đã merge. Không ghi <code>TF-320</code> vào tiêu đề PR, tên branch hay tiêu đề việc mới: merge sẽ đóng nhầm, và TaskFlow lấy tên branch gợi ý từ tiêu đề.</p>
+
+    <h2 id="truy-vet">Truy vết: làm đúng và đủ</h2>
+    <p class="note">Mỗi mắt xích ghi ở một chỗ cố định, và máy kiểm được hầu hết. Lệnh soát AC chạy trên CI của mọi PR, kể cả PR tài liệu, nên một ý của khách chưa có AC, hay AC đã bỏ mà còn test, làm CI đỏ.</p>
+    <div class="table-wrap">
+      <table class="loop-table">
+        <thead><tr><th>Mắt xích</th><th>Ghi ở</th><th>Kiểm bằng máy</th></tr></thead>
+        <tbody>
+          <tr><td>Lời khách → YC</td><td>wiki §3 (cột Nguồn, Trạng thái), §10</td><td>— (lead duyệt PR tài liệu)</td></tr>
+          <tr><td>YC → CN</td><td>cột YC nguồn của bảng chức năng</td><td><code>wiki</code> tự rà: mọi YC hiệu lực thuộc một CN hoặc "Không làm"</td></tr>
+          <tr><td>YC → AC</td><td>cột Nguồn của AC</td><td>soát AC: <code>YC THIẾU</code>, <code>YC CŨ</code></td></tr>
+          <tr><td>AC → task, mã TF</td><td>dòng <code>**Phủ:**</code> trong <code>plan.md</code>, phase mang mã task con</td><td>soát AC <code>--plan</code> (khung todo)</td></tr>
+          <tr><td>AC → test</td><td>tên test <code>CN-xx/AC-yy</code></td><td>soát AC: <code>THIẾU</code>, <code>CÒN TODO</code>, <code>THỪA</code>, <code>ĐÃ BỎ</code></td></tr>
+          <tr><td>Test → giá trị Then</td><td>assertion trong test</td><td>lượt review cuối CN đối chiếu từng test với Then của AC</td></tr>
+          <tr><td>Commit, PR → việc TF</td><td>message, tiêu đề PR, tên branch</td><td>webhook TaskFlow; CI kiểm tiêu đề PR có mã TF</td></tr>
+          <tr><td>Kết quả</td><td>cột Kết quả của spec</td><td><code>code</code> ghi <code>Pass (&lt;ngày&gt;)</code> cuối CN</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Bảng truy vết của một CN: <code>node scripts/quy-trinh/soat-ac.mjs --ma-tran CN-02</code>. Mô tả PR của story dán bảng này; lead chạy lúc nào cũng được.</p>
+<pre>CN-02 · Đặt phòng theo giờ · story TF-202
+
+| Nguồn            | AC    | Loại     | Kiểm bằng           | Task          | Test                      | Kết quả           |
+| ---------------- | ----- | -------- | ------------------- | ------------- | ------------------------- | ----------------- |
+| YC-05            | AC-01 | Chính    | API                 | P1.1 · TF-211 | tests/bookings.test.mjs:2 | Pass (12-12-2026) |
+| YC-05, BR-01     | AC-02 | Ngoại lệ | Chờ TF-325 (API)    | P1.1 · TF-211 | tests/bookings.test.mjs:3 | —                 |
+| Wiki mục Vai trò | AC-03 | Quyền    | API (ma trận quyền) | P1.1 · TF-211 | tests/bookings.test.mjs:4 | Pass (12-12-2026) |
+| YC-07            | —     | —        | —                   | —             | —                         | chưa có AC        |</pre>
 
     <h2 id="h1">1 · Tổng quan: 8 bước, 7 skill</h2>
     <p class="note">Trước bước 01, lead chạy <code>/quy-trinh:khoi-tao</code> một lần cho mỗi dự án. Bước 01–03 nằm chung một PR tài liệu của đợt; thành viên chỉ bắt đầu khi PR này đã merge. Thành viên chỉ gọi <code>plan</code> và <code>code</code>. Task con sang Xong khi phase của nó xanh (skill <code>code</code> hỏi rồi chuyển); story tự sang Xong khi PR merge, qua webhook.</p>
@@ -328,7 +389,7 @@ Phạm vi ảnh hưởng
         <text x="772" y="556" fill="#1a2230" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">code</text>
         <text x="628" y="578" fill="#1a2230" font-size="12" font-weight="600" font-family="'Geist', sans-serif">PR + CI</text>
         <text x="628" y="596" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">tiêu đề: mã story + con</text>
-        <text x="628" y="609" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">AC đã phủ: …</text>
+        <text x="628" y="609" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">Truy vết: …</text>
         <text x="628" y="622" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">CI: test + soát AC</text>
         <rect x="836" y="60" width="180" height="120" rx="6" fill="#f3f5f8"/>
         <rect x="836" y="60" width="180" height="120" rx="6" fill="#ffffff" stroke="#1a2230" stroke-width="1"/>
@@ -477,7 +538,7 @@ Phạm vi ảnh hưởng
         <text x="1012" y="246" fill="#1a2230" font-size="12" font-weight="600" font-family="'Geist', sans-serif">PR</text>
         <text x="1012" y="264" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">TF-202: CN-02 Đặt phòng</text>
         <text x="1012" y="277" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">theo giờ (TF-211, TF-212)</text>
-        <text x="1012" y="290" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">AC đã phủ: …</text>
+        <text x="1012" y="290" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">Truy vết: …</text>
         <rect x="1000" y="352" width="200" height="96" rx="6" fill="#f3f5f8"/>
         <rect x="1000" y="352" width="200" height="96" rx="6" fill="#ffffff" stroke="#1a2230" stroke-width="1"/>
         <text x="1012" y="368" fill="#5e6a7d" font-size="8" font-family="'Geist Mono', monospace">9</text>
@@ -932,8 +993,10 @@ Quy ước: module mới = thư mục mới dưới backend/src/&lt;tính-năng&
           <tr><td>Khung test</td><td><code>plan</code></td><td>Thành viên</td><td>thư mục test của repo</td><td>mỗi AC tự động một dòng it.todo mang CN-xx/AC-yy</td><td><code>it.todo('CN-02/AC-02: trùng giờ thì trả 409')</code></td></tr>
           <tr><td>Branch</td><td><code>plan</code></td><td>Thành viên</td><td>GitHub</td><td>mã story</td><td><code>feature/TF-202-dat-phong-theo-gio</code></td></tr>
           <tr><td>Commit</td><td><code>code</code></td><td>Thành viên</td><td>GitHub</td><td>mã task con + dòng Phủ:</td><td><code>TF-211: chặn trùng giờ · Phủ: CN-02 P1.2 · AC-02</code></td></tr>
+          <tr><td>Đổi yêu cầu</td><td><code>wiki</code>, <code>giao-viec --theo</code>, <code>spec</code></td><td>Lead</td><td>TaskFlow; wiki §3, §10; spec §3, §9</td><td>1 lần đổi = 1 việc tài liệu; mã nó ở Nguồn, Trạng thái YC, AC bỏ</td><td><code>Thay bởi YC-05 (TF-320)</code></td></tr>
+          <tr><td>Commit theo lần đổi</td><td><code>code</code></td><td>Thành viên</td><td>GitHub</td><td>mã việc mới ở dòng đầu, mã lần đổi ở dòng <code>Theo:</code></td><td><code>TF-325: … · Theo: TF-320</code></td></tr>
           <tr><td>Test</td><td><code>code</code></td><td>Thành viên</td><td>thư mục test của repo</td><td>thay it.todo, giữ nguyên tên CN-xx/AC-yy</td><td><code>it('CN-02/AC-02: trùng giờ thì trả 409')</code></td></tr>
-          <tr><td>PR</td><td><code>code</code></td><td>Thành viên</td><td>GitHub</td><td>mã story + các task con ở tiêu đề, dòng AC đã phủ:</td><td><code>TF-202: CN-02 Đặt phòng theo giờ (TF-211, TF-212)</code></td></tr>
+          <tr><td>PR</td><td><code>code</code></td><td>Thành viên</td><td>GitHub</td><td>mã story + các task con ở tiêu đề; thân PR có bảng truy vết</td><td><code>TF-202: CN-02 Đặt phòng theo giờ (TF-211, TF-212)</code></td></tr>
         </tbody>
       </table>
     </div>

@@ -15,7 +15,7 @@ Claude xếp làn theo khối "Phạm vi ảnh hưởng" đo bằng graphify (`g
 Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra giữa chừng) thì dừng trước khi sửa tiếp, nêu dấu hiệu bị vượt và đề nghị lead chuyển làn. Giữa chừng phải sửa thêm file ngoài chỗ đã đo thì đo lại cho file đó.
 
 **Tài liệu**
-- `docs/wiki.md`: wiki chung. Dòng `> Chế độ: Thật / Demo` ở đầu áp cho cả dự án.
+- `docs/wiki.md`: wiki chung. Dòng `> Chế độ: Thật / Demo` ở đầu áp cho cả dự án. Mục 10 ghi mỗi lần khách đổi yêu cầu.
 - `docs/code.md`: bản đồ code, quy ước đặt file, helper dùng lại, lệnh chạy và test.
 - `docs/chuc-nang/CN-xx-<slug>/spec.md` và `plan.md`: spec (bảng AC) và plan của từng chức năng.
 - `.claude/quy-trinh.json`: dự án TaskFlow, nhánh gốc, loại kiểm tự động, mẫu khung test, lệnh.
@@ -25,6 +25,7 @@ Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra
 | Người | Lệnh | Khi nào |
 | --- | --- | --- |
 | Lead | `/quy-trinh:wiki`, `/quy-trinh:code-md`, `/quy-trinh:spec CN-xx`, `/quy-trinh:giao-viec CN-xx` | Mỗi đợt tài liệu, trên branch tài liệu `feature/TF-<id>-tai-lieu-<dot>` |
+| Lead | `/quy-trinh:wiki <lời khách mới>`, rồi `/quy-trinh:giao-viec CN-xx --theo TF-<lần đổi>` và `/quy-trinh:spec CN-xx` | Khách đổi yêu cầu: một việc `Tài liệu · đổi yêu cầu <tóm tắt>`, lần theo tới CN, AC, test |
 | Thành viên | `/quy-trinh:plan TF-<story>` | Nhận story mới, hoặc nhắn mã story chưa có plan |
 | Thành viên | `/quy-trinh:code` | Nói "làm tiếp", "code tiếp", hoặc nhắn mã task con `TF-<id>` |
 | Thành viên | `/quy-trinh:code TF-<việc lẻ>` | Việc lẻ làn Nhỏ hoặc Vừa (sửa lỗi, đổi nhỏ): không cần spec hay plan |
@@ -37,15 +38,17 @@ Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra
 - Việc lẻ dùng một mã cho mọi chỗ: branch `bugfix/TF-<id>-<slug>` khi sửa lỗi, `feature/TF-<id>-<slug>` khi còn lại; commit `TF-<id>: <tóm tắt>` (làn Vừa thêm dòng `Phủ: CN-xx · AC-yy`); tiêu đề PR `TF-<id>: <tóm tắt>`. Không có task con.
 - Làn Vừa và Lớn: tên test chứa `CN-xx/AC-yy`. Không có AC thì không viết test (làn Vừa, Lớn): thấy thiếu test thì thêm AC vào spec trước. AC thêm qua PR tài liệu sau khi CN đã merge ghi "Kiểm bằng" là `Chờ TF-<id> (<giá trị>)`; AC thêm trong PR làn Vừa ghi giá trị thật.
 - Làn Nhỏ: test tái hiện lỗi đặt tên theo hành vi, không mang mã AC.
+- Khách đổi yêu cầu: mã lần đổi là mã việc `Tài liệu · đổi yêu cầu …`. Commit code làm theo lần đổi (mô tả việc có dòng `Theo: TF-<lần đổi>` hay `Đổi theo TF-<lần đổi>`) thêm dòng `Theo: TF-<lần đổi>` vào thân commit. Không ghi mã đó vào tiêu đề PR hay tên branch, vì merge sẽ đóng nhầm việc đó. YC và AC không xóa, không đánh lại số.
 - Làn Vừa chạy thêm test của mọi module trong vùng ảnh hưởng. Sửa một mục của vùng dùng chung thì hỏi người làm trước.
-- Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR.
+- Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR. Lệnh kiểm cả YC → AC theo wiki, và AC đã bỏ không còn test.
+- Bảng truy vết YC → AC → task → test → kết quả: `node scripts/quy-trinh/soat-ac.mjs --ma-tran [CN-xx]`. Mô tả PR của story dán bảng này.
 
 ### Khi dùng superpowers trong dự án này
 Các điểm dưới đây đè lên cách làm mặc định của `superpowers`:
 - Plan của CN nằm ở `docs/chuc-nang/CN-xx-<slug>/plan.md`, theo khuôn của `/quy-trinh:plan`; không lưu plan ở `docs/superpowers/plans/`.
 - `writing-plans` (gọi trong `/quy-trinh:plan`): task có tiêu đề `### Task P1.2: <việc>` và dòng `**Phủ:** AC-…`; nhóm task theo phase mang mã TF; không hỏi chọn cách thực hiện ở cuối, bước sau là `/quy-trinh:code`.
 - `brainstorming` (gọi trong `/quy-trinh:spec` khi CN còn quyết định thiết kế để mở): ghi kết quả vào mục 7 của `spec.md`; không tạo file trong `docs/superpowers/specs/`; không gọi `writing-plans` sau khi lead duyệt, vì plan là việc của người nhận story.
-- `executing-plans` hoặc `subagent-driven-development` (gọi trong `/quy-trinh:code`, chế độ Thật): làm ngay trên branch story, không tạo worktree; commit theo quy tắc mã ở trên và đánh dấu `- [x]` trong `plan.md`; hết mỗi phase thì dừng để chuyển task con trên TaskFlow; vẫn chạy lượt review cả nhánh.
+- `executing-plans` hoặc `subagent-driven-development` (gọi trong `/quy-trinh:code`, chế độ Thật): làm ngay trên branch story, không tạo worktree; commit theo quy tắc mã ở trên và đánh dấu `- [x]` trong `plan.md`; hết mỗi phase thì dừng để chuyển task con trên TaskFlow; vẫn chạy lượt review cả nhánh. Lượt review đối chiếu từng test mang mã AC với Then của AC đó: giá trị mong đợi phải đúng mã HTTP, câu thông báo, con số ghi trong spec.
 - Làn Nhỏ, Vừa: không dùng `writing-plans`, `executing-plans` và lượt review cả nhánh. Chỉ dùng `systematic-debugging` khi là lỗi, `test-driven-development` cho test tái hiện (chế độ Thật) và `verification-before-completion`.
 - Xong việc thì mở PR theo `/quy-trinh:code`; không merge tại máy, không dùng `finishing-a-development-branch`.
 - Chế độ Demo: `/quy-trinh:code` không dùng `executing-plans` và `test-driven-development`; code trước, test luồng chính sau.

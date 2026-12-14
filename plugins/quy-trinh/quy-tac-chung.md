@@ -69,3 +69,22 @@ Phạm vi ảnh hưởng
 ```
 
 Đo bằng Grep thì kết quả kém chắc hơn đồ thị: nói rõ điều đó với người dùng.
+
+## 8. Mã TF khi đổi yêu cầu
+Webhook của TaskFlow gắn branch, commit, PR vào việc qua mã `TF-<id>`: tối đa 10 mã mỗi lần, chỉ mã thuộc dự án.
+- **Commit:** webhook đọc mọi dòng của message và tên branch. Commit hiện ở tab Phát triển của mọi việc có mã trong đó; việc đang ở cột "cần làm" chuyển sang "đang làm".
+- **PR:** webhook chỉ đọc tiêu đề và tên branch, không đọc thân PR. PR merge vào nhánh gốc thì việc có mã ở hai chỗ đó sang "xong", trừ khi việc còn việc con chưa xong.
+- Việc đã "xong" không bị kéo lại khi có commit mới nhắc mã của nó.
+
+Vì vậy:
+- **Mỗi lần khách đổi yêu cầu là một việc tài liệu**, tên `Tài liệu · đổi yêu cầu <tóm tắt>`, tạo và dùng như mục 5. Branch lấy bằng `node "${CLAUDE_PLUGIN_ROOT}/scripts/ten-branch.mjs" feature <id> "Tài liệu đổi yêu cầu <tóm tắt>"`. Mã việc này là mã lần đổi, dùng ở mọi chỗ: cột Nguồn và Trạng thái của YC, mục 10 của wiki, "Kiểm bằng" và mục 9 của spec. Không đặt mã riêng kiểu CR-xx. Merge PR tài liệu thì việc này sang "xong".
+- **Commit code làm theo một lần đổi** thêm dòng `Theo: TF-<lần đổi>` vào thân commit, để tab Phát triển của lần đổi hiện commit đó. Mô tả của việc mới có dòng `Theo: TF-…`, mô tả story đang làm có dòng `Đổi theo TF-…`: lấy mã từ đó.
+- **Không ghi mã lần đổi vào tiêu đề PR hay tên branch code.** Hai chỗ đó quyết định việc nào sang "xong" khi merge. Cũng không ghi nó vào tiêu đề việc mới (dùng hậu tố `(đổi yêu cầu)`): TaskFlow lấy slug branch từ tiêu đề, và webhook so mã không phân biệt hoa thường, nên `…-doi-theo-tf-320` cũng bị gắn vào lần đổi.
+- **Tình trạng một CN** lấy từ repo, không từ cột trên TaskFlow. Chạy `git fetch origin` trước, rồi:
+
+| Tình trạng | Dấu hiệu |
+| --- | --- |
+| `chưa spec` | Cột Spec của CN trong bảng chức năng trống |
+| `đã spec, chưa giao` | Cột Story trống |
+| `đang làm` | Có story; `git cat-file -e origin/<baseBranch>:docs/chuc-nang/CN-xx-<slug>/plan.md` báo không có |
+| `đã merge` | `plan.md` đã có trên `origin/<baseBranch>` (plan merge cùng PR code của story) |

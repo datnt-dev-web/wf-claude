@@ -124,3 +124,35 @@ test('mẫu PR: mục Truy vết lấy từ soat-ac --ma-tran, bỏ bảng AC đ
   assert.ok(pr.includes('soat-ac.mjs --ma-tran CN-xx'));
   assert.ok(!pr.includes('## AC đã phủ'));
 });
+
+const readSkill = (name) => readFileSync(`plugins/quy-trinh/skills/${name}/SKILL.md`, 'utf8');
+
+test('quy tắc chung: mục 8 mã TF khi đổi yêu cầu, commit có dòng Theo', () => {
+  const rules = readFileSync('plugins/quy-trinh/quy-tac-chung.md', 'utf8');
+  assert.match(rules, /^## 8\. Mã TF khi đổi yêu cầu$/m);
+  assert.ok(rules.includes('Theo: TF-'));
+  assert.ok(rules.includes('Tài liệu · đổi yêu cầu'));
+});
+
+test('skill wiki: luồng đổi yêu cầu theo mã TF, lần theo bằng --ma-tran', () => {
+  const wiki = readSkill('wiki');
+  for (const text of ['Tài liệu · đổi yêu cầu', '--ma-tran', 'Thay bởi', 'giao-viec CN-xx --theo']) assert.ok(wiki.includes(text), text);
+});
+
+test('skill spec: sửa AC theo lần đổi, AC bỏ ghi Không (bỏ, TF-…)', () => {
+  const spec = readSkill('spec');
+  assert.ok(spec.includes('Không (bỏ, TF-'));
+  assert.ok(spec.includes('Chờ TF-<việc mới> (bỏ)'));
+  assert.ok(spec.includes('YC THIẾU'));
+});
+
+test('mẫu mục CLAUDE.md: commit làm theo lần đổi có dòng Theo, review đối chiếu Then', () => {
+  const section = read('claude-md.md');
+  assert.ok(section.includes('Theo: TF-'));
+  assert.ok(section.includes('--ma-tran'));
+  assert.ok(section.includes('Then'));
+});
+
+test('skill spec: sửa xong theo lần đổi thì cập nhật cột AC bị ảnh hưởng ở mục 10 của wiki', () => {
+  assert.ok(readSkill('spec').includes('cột "AC bị ảnh hưởng"'));
+});
