@@ -179,3 +179,26 @@ test('mẫu story: dòng Bắt đầu không cần điền mã của chính stor
 test('skill spec: sửa xong theo lần đổi thì cập nhật cột AC bị ảnh hưởng ở mục 10 của wiki', () => {
   assert.ok(readSkill('spec').includes('cột "AC bị ảnh hưởng"'));
 });
+
+test('skill plan: đọc dòng Spec của story, phủ lên writing-plans, task con và khung test theo AC', () => {
+  const skill = readSkill('plan');
+  assert.match(skill, /^argument-hint: "TF-<id>"$/m);
+  for (const text of [
+    'PR tài liệu chưa merge',
+    'scripts/ten-branch.mjs',
+    '--no-track',
+    'superpowers:writing-plans',
+    'docs/chuc-nang/CN-xx-<slug>/plan.md',
+    '### Task P<phase>.<n>: ',
+    '**Phủ:**',
+    'tối đa 6 phase',
+    'parentId',
+    'get_me',
+    '`CN-xx · P<n> · <tên phase>`',
+    'testFiles[].todo',
+    'soat-ac.mjs --plan CN-xx',
+    'TF-<story>: lập plan CN-xx',
+    '/quy-trinh:code TF-<id>',
+    'docs/superpowers/',
+  ]) assert.ok(skill.includes(text), text);
+});
