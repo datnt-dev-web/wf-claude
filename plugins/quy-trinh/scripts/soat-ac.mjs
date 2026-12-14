@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const CONFIG_PATH = join('.claude', 'quy-trinh.json');
@@ -103,4 +103,64 @@ export function classifyCheck(check, automatedChecks) {
   // Khớp trọn chữ: "API (ma trận quyền)" là API, còn "APIX" thì không
   const auto = automatedChecks.some((name) => new RegExp(`^${escapeRegExp(name)}(\\s|\\(|$)`).test(value));
   return auto ? { type: 'auto' } : { type: 'skip' };
+}
+
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build']);
+
+// Glob kiểu posix tính từ gốc repo: "**/" là không hoặc nhiều thư mục, "*" và "?" không vượt qua "/"
+export function globToRegExp(glob) {
+  let source = '';
+  for (let i = 0; i < glob.length; i++) {
+    const char = glob[i];
+    if (glob.startsWith('**/', i)) {
+      source += '(?:.*/)?';
+      i += 2;
+    } else if (glob.startsWith('**', i)) {
+      source += '.*';
+      i += 1;
+    } else if (char === '*') {
+      source += '[^/]*';
+    } else if (char === '?') {
+      source += '[^/]';
+    } else {
+      source += escapeRegExp(char);
+    }
+  }
+  return new RegExp(`^${source}$`);
+}
+
+/** Tự duyệt thư mục để cắt hẳn node_modules: duyệt đệ quy cả cây rồi mới lọc thì rất chậm ở repo lớn */
+function walk(rootDir, relDir, out) {
+  for (const entry of readdirSync(join(rootDir, relDir), { withFileTypes: true })) {
+    const rel = relDir ? `${relDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) walk(rootDir, rel, out);
+    } else if (entry.isFile()) {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+export function listTestFiles(rootDir, testFiles) {
+  const patterns = testFiles.map((entry) => globToRegExp(entry.glob));
+  return walk(rootDir, '', [])
+    .filter((file) => patterns.some((re) => re.test(file)))
+    .sort();
+}
+
+export function scanTestRefs(rootDir, files, cn) {
+  const pattern = new RegExp(`\\b${escapeRegExp(cn)}/(AC-\\d{2,})\\b`, 'g');
+  const refs = new Map();
+  for (const file of files) {
+    const lines = readFileSync(join(rootDir, file), 'utf8').normalize('NFC').split(/\r?\n/);
+    lines.forEach((text, index) => {
+      for (const match of text.matchAll(pattern)) {
+        const list = refs.get(match[1]) ?? [];
+        list.push({ file, line: index + 1, todo: text.includes('.todo(') });
+        refs.set(match[1], list);
+      }
+    });
+  }
+  return refs;
 }
