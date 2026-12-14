@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseYcTable } from '../plugins/quy-trinh/scripts/soat-ac.mjs';
 
 const SCRIPT = 'tests/fixture/tao-du-an-thu.mjs';
 
@@ -34,6 +35,9 @@ test('dự án thử đã khởi tạo: đủ file, có origin/develop, soát AC
   assert.match(readFileSync(join(dir, 'docs/wiki.md'), 'utf8'), /^> Chế độ: Thật$/m);
   assert.match(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /Khi dùng superpowers trong dự án này/);
   assert.match(readFileSync(join(dir, '.gitignore'), 'utf8'), /^graphify-out\/$/m);
+  const wiki = readFileSync(join(dir, 'docs/wiki.md'), 'utf8');
+  assert.deepEqual(parseYcTable(wiki).map((r) => `${r.code} ${r.status}`), ['YC-01 active', 'YC-02 active', 'YC-03 active', 'YC-04 active']);
+  assert.ok(wiki.includes('| Nguồn | Trạng thái |'));
 
   const soat = spawnSync('node', ['scripts/quy-trinh/soat-ac.mjs'], { cwd: dir, encoding: 'utf8' });
   assert.equal(soat.status, 0, soat.stderr);

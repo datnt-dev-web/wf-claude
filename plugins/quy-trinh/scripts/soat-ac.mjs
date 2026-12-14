@@ -1,6 +1,8 @@
 // quy-trinh 0.1.0: chép từ plugin, đừng sửa tay trong repo dự án
-// Soát AC: mỗi AC kiểm tự động trong spec phải có test mang mã CN-xx/AC-yy.
-// Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx …]   (--version: in phiên bản)
+// Soát AC: mỗi AC kiểm tự động trong spec phải có test mang mã CN-xx/AC-yy; mỗi YC hiệu lực của CN
+// (theo docs/wiki.md) phải có AC ghi nguồn; AC đã bỏ không còn test.
+// Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan | --ma-tran] [CN-xx …]
+//   --plan: test todo tính là đã phủ · --ma-tran: in bảng truy vết, không soát · --version: in phiên bản
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -71,6 +73,7 @@ export class SpecError extends Error {
 
 const AC_CODE = /^AC-\d{2,}$/;
 const PENDING = /^Chờ (TF-\d+) \((.+)\)$/;
+const DROPPED_AC = /^Không \(bỏ, (TF-\d+)\)/;
 
 /** Tách một dòng bảng markdown thành ô; `\|` là dấu gạch đứng trong ô, không phải ranh giới cột */
 function splitRow(line) {
@@ -78,25 +81,104 @@ function splitRow(line) {
   return trimmed.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, '|').trim());
 }
 
-export function parseAcTable(markdown) {
-  // NFC để so được tên cột dù spec lưu ở dạng tách dấu
+/**
+ * Bảng markdown đầu tiên có đủ các cột `required`. Trả về các dòng dưới dạng đối tượng
+ * tên cột → nội dung ô (cột không có thì là chuỗi rỗng), hoặc null khi không thấy bảng.
+ */
+function readTable(markdown, required) {
+  // NFC để so được tên cột dù file lưu ở dạng tách dấu
   const lines = markdown.normalize('NFC').split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     if (!lines[i].trim().startsWith('|')) continue;
     const header = splitRow(lines[i]);
-    const codeCol = header.indexOf('Mã');
-    const checkCol = header.indexOf('Kiểm bằng');
-    if (codeCol === -1 || checkCol === -1) continue;
-    const kindCol = header.indexOf('Loại');
+    if (!required.every((name) => header.includes(name))) continue;
     const rows = [];
     for (let j = i + 1; j < lines.length && lines[j].trim().startsWith('|'); j++) {
       const cells = splitRow(lines[j]);
-      if (!AC_CODE.test(cells[codeCol] ?? '')) continue;
-      rows.push({ code: cells[codeCol], kind: cells[kindCol] ?? '', check: cells[checkCol] ?? '' });
+      rows.push((name) => {
+        const col = header.indexOf(name);
+        return col === -1 ? '' : (cells[col] ?? '');
+      });
     }
     return rows;
   }
-  throw new SpecError('Không thấy bảng AC (bảng có cột "Mã" và "Kiểm bằng")');
+  return null;
+}
+
+export function parseAcTable(markdown) {
+  const rows = readTable(markdown, ['Mã', 'Kiểm bằng']);
+  if (!rows) throw new SpecError('Không thấy bảng AC (bảng có cột "Mã" và "Kiểm bằng")');
+  return rows
+    .filter((cell) => AC_CODE.test(cell('Mã')))
+    .map((cell) => ({ code: cell('Mã'), kind: cell('Loại'), check: cell('Kiểm bằng'), source: cell('Nguồn'), result: cell('Kết quả') }));
+}
+
+const YC_CODE = /^YC-\d{2,}$/;
+const YC_REF = /\bYC-\d{2,}\b/g;
+const CN_CODE = /^CN-\d{2,}$/;
+const REPLACED = /^Thay bởi (YC-\d{2,}) \((TF-\d+)\)/;
+const DROPPED_YC = /^Bỏ \((TF-\d+)\)/;
+
+/** Bảng YC của wiki. Wiki cũ chưa có cột "Trạng thái" thì mọi YC là hiệu lực. */
+export function parseYcTable(markdown) {
+  const rows = readTable(markdown, ['Mã', 'Lời khách (trích)']) ?? [];
+  return rows
+    .filter((cell) => YC_CODE.test(cell('Mã')))
+    .map((cell) => {
+      const status = cell('Trạng thái');
+      const replaced = REPLACED.exec(status);
+      if (replaced) return { code: cell('Mã'), status: 'replaced', by: replaced[1], change: replaced[2] };
+      const dropped = DROPPED_YC.exec(status);
+      if (dropped) return { code: cell('Mã'), status: 'dropped', by: null, change: dropped[1] };
+      return { code: cell('Mã'), status: 'active', by: null, change: null };
+    });
+}
+
+/** Bảng chức năng của wiki: mã CN, tên, các YC nguồn, mã story. */
+export function parseCnTable(markdown) {
+  const rows = readTable(markdown, ['Mã', 'Tên', 'YC nguồn']) ?? [];
+  return rows
+    .filter((cell) => CN_CODE.test(cell('Mã')))
+    .map((cell) => ({
+      code: cell('Mã'),
+      name: cell('Tên'),
+      yc: cell('YC nguồn').match(YC_REF) ?? [],
+      story: /\bTF-\d+\b/.exec(cell('Story'))?.[0] ?? null,
+    }));
+}
+
+const PHASE = /^## Phase \d+ · (TF-\d+|\(chưa có mã\)) · /;
+const PLAN_TASK = /^### Task (P\d+\.\d+):/;
+const COVERS = /^\*\*Phủ:\*\*(.*)$/;
+
+/** AC → các task phủ nó trong plan.md, kèm mã task con của phase (null khi phase chưa có mã). */
+export function parsePlanCoverage(markdown) {
+  const coverage = new Map();
+  let taskKey = null;
+  let task = null;
+  for (const line of markdown.normalize('NFC').split(/\r?\n/)) {
+    if (line.startsWith('## ')) {
+      const phase = PHASE.exec(line);
+      taskKey = phase && phase[1].startsWith('TF-') ? phase[1] : null;
+      task = null;
+      continue;
+    }
+    const head = PLAN_TASK.exec(line);
+    if (head) {
+      task = head[1];
+      continue;
+    }
+    const covers = task && COVERS.exec(line.trim());
+    if (!covers) continue;
+    for (const code of covers[1].match(/\bAC-\d{2,}\b/g) ?? []) {
+      const list = coverage.get(code) ?? [];
+      list.push({ task, taskKey });
+      coverage.set(code, list);
+    }
+    // Chỉ dòng Phủ ngay dưới tiêu đề task được tính
+    task = null;
+  }
+  return coverage;
 }
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -105,6 +187,8 @@ export function classifyCheck(check, automatedChecks) {
   const value = check.trim();
   const pending = PENDING.exec(value);
   if (pending) return { type: 'pending', taskKey: pending[1], planned: pending[2] };
+  const dropped = DROPPED_AC.exec(value);
+  if (dropped) return { type: 'dropped', change: dropped[1] };
   if (/^(Không|Tay)/.test(value)) return { type: 'skip' };
   // Khớp trọn chữ: "API (ma trận quyền)" là API, còn "APIX" thì không
   const auto = automatedChecks.some((name) => new RegExp(`^${escapeRegExp(name)}(\\s|\\(|$)`).test(value));
@@ -182,31 +266,87 @@ export function listCnDirs(rootDir) {
     .filter((entry) => entry.isDirectory() && CN_DIR.test(entry.name))
     .map((entry) => {
       const dir = join(base, entry.name);
-      return { cn: CN_DIR.exec(entry.name)[1], dir, hasPlan: existsSync(join(dir, 'plan.md')) };
+      return { cn: CN_DIR.exec(entry.name)[1], dir, hasPlan: existsSync(join(dir, 'plan.md')), hasSpec: existsSync(join(dir, 'spec.md')) };
     })
     .sort((a, b) => a.cn.localeCompare(b.cn));
 }
 
-export function checkCn({ rootDir, dir, cn, config, planMode }) {
+const WIKI_PATH = join('docs', 'wiki.md');
+
+/** Bảng YC và bảng CN của docs/wiki.md, hoặc null khi dự án chưa có wiki */
+export function loadWiki(rootDir) {
+  const path = join(rootDir, WIKI_PATH);
+  if (!existsSync(path)) return null;
+  const markdown = readFileSync(path, 'utf8');
+  return { yc: parseYcTable(markdown), cn: parseCnTable(markdown) };
+}
+
+function readSpec(dir, cn) {
   const specPath = join(dir, 'spec.md');
   if (!existsSync(specPath)) throw new SpecError(`${cn}: không có spec.md trong ${dir}`);
-  let acs;
+  const markdown = readFileSync(specPath, 'utf8');
   try {
-    acs = parseAcTable(readFileSync(specPath, 'utf8'));
+    return { markdown, acs: parseAcTable(markdown) };
   } catch (error) {
     if (error instanceof SpecError) throw new SpecError(`${cn}: ${error.message}`);
     throw error;
   }
+}
+
+const finding = (kind, ac, text) => ({ kind, ac, text });
+
+/** AC đã bỏ, hoặc sắp bỏ (`Chờ TF-… (bỏ)`), không còn phủ YC và được ghi nguồn YC cũ */
+const isLeaving = (kind) => kind.type === 'dropped' || (kind.type === 'pending' && kind.planned === 'bỏ');
+
+/** Dòng của CN trong bảng chức năng và trạng thái từng YC; null khi không có wiki hay CN không có dòng */
+function ycContext(wiki, cn) {
+  const row = wiki?.cn.find((r) => r.code === cn);
+  return row ? { row, ycByCode: new Map(wiki.yc.map((y) => [y.code, y])) } : null;
+}
+
+function uncoveredYc({ row, ycByCode }, liveAcs) {
+  const cited = new Set(liveAcs.flatMap((ac) => ac.source.match(YC_REF) ?? []));
+  return row.yc.filter((code) => (ycByCode.get(code)?.status ?? 'active') === 'active' && !cited.has(code));
+}
+
+function checkYc(context, acs, automatedChecks) {
+  if (!context) return [];
+  const stale = (y) => (y.status === 'replaced' ? `đã thay bởi ${y.by} (${y.change})` : `đã bỏ (${y.change})`);
+  const isStale = (code) => {
+    const y = context.ycByCode.get(code);
+    return y && y.status !== 'active' ? y : null;
+  };
+  const errors = [];
+  for (const code of context.row.yc) {
+    const y = isStale(code);
+    if (y) errors.push(finding('YC CŨ', code, `: bảng chức năng còn ghi ${code}, ${stale(y)}`));
+  }
+  const live = acs.filter((ac) => !isLeaving(classifyCheck(ac.check, automatedChecks)));
+  for (const ac of live) {
+    for (const code of ac.source.match(YC_REF) ?? []) {
+      const y = isStale(code);
+      if (y) errors.push(finding('YC CŨ', ac.code, `: nguồn ${code} ${stale(y)}`));
+    }
+  }
+  for (const code of uncoveredYc(context, live)) errors.push(finding('YC THIẾU', code, `: chưa có AC nào ghi nguồn ${code}`));
+  return errors;
+}
+
+export function checkCn({ rootDir, dir, cn, config, planMode, wiki = null }) {
+  const { acs } = readSpec(dir, cn);
   const refs = scanTestRefs(rootDir, listTestFiles(rootDir, config.testFiles), cn);
   const errors = [];
   const notes = [];
-  const finding = (kind, ac, text) => ({ kind, ac, text });
 
   for (const { code, check } of acs) {
     const kind = classifyCheck(check, config.automatedChecks);
     const found = refs.get(code) ?? [];
     if (kind.type === 'pending') {
       notes.push(finding('CHỜ', code, `: chờ ${kind.taskKey} (${kind.planned})`));
+    } else if (kind.type === 'dropped') {
+      if (found.length > 0) {
+        errors.push(finding('ĐÃ BỎ', code, `: AC đã bỏ (${kind.change}) nhưng còn test ở ${found[0].file}:${found[0].line}`));
+      }
     } else if (kind.type === 'auto') {
       if (found.length === 0) {
         errors.push(finding('THIẾU', code, ` (${check}): chưa có test`));
@@ -221,7 +361,35 @@ export function checkCn({ rootDir, dir, cn, config, planMode }) {
       errors.push(finding('THỪA', code, `: có test ở ${found[0].file}:${found[0].line} nhưng spec không có AC này`));
     }
   }
+  errors.push(...checkYc(ycContext(wiki, cn), acs, config.automatedChecks));
   return { cn, errors, notes };
+}
+
+const TRACE_HEAD = ['| Nguồn | AC | Loại | Kiểm bằng | Task | Test | Kết quả |', '| --- | --- | --- | --- | --- | --- | --- |'];
+const traceRow = (cells) => `| ${cells.map((cell) => (cell === '' ? '—' : cell.replace(/\|/g, '\\|'))).join(' | ')} |`;
+
+/** Bảng truy vết của một CN (markdown): Nguồn → AC → task trong plan → test → kết quả; không soát */
+export function traceCn({ rootDir, dir, cn, config, wiki = null }) {
+  const { markdown, acs } = readSpec(dir, cn);
+  const spec = markdown.normalize('NFC');
+  const refs = scanTestRefs(rootDir, listTestFiles(rootDir, config.testFiles), cn);
+  const planPath = join(dir, 'plan.md');
+  const coverage = existsSync(planPath) ? parsePlanCoverage(readFileSync(planPath, 'utf8')) : new Map();
+  const context = ycContext(wiki, cn);
+
+  const name = context?.row.name || (new RegExp(`^# ${cn} · (.+?)(?:: Spec)?$`, 'm').exec(spec)?.[1] ?? '');
+  const story = context?.row.story ?? /^> Story: (TF-\d+)/m.exec(spec)?.[1] ?? '(chưa giao)';
+  const lines = [`${cn}${name ? ` · ${name}` : ''} · story ${story}`, '', ...TRACE_HEAD];
+  for (const ac of acs) {
+    const tasks = (coverage.get(ac.code) ?? []).map((t) => (t.taskKey ? `${t.task} · ${t.taskKey}` : t.task)).join(', ');
+    const tests = (refs.get(ac.code) ?? []).map((ref) => `${ref.todo ? 'todo · ' : ''}${ref.file}:${ref.line}`).join(', ');
+    lines.push(traceRow([ac.source, ac.code, ac.kind, ac.check, tasks, tests, ac.result]));
+  }
+  if (context) {
+    const live = acs.filter((ac) => !isLeaving(classifyCheck(ac.check, config.automatedChecks)));
+    for (const code of uncoveredYc(context, live)) lines.push(traceRow([code, '', '', '', '', '', 'chưa có AC']));
+  }
+  return lines.join('\n');
 }
 
 function formatFinding(cn, { kind, ac, text }) {
@@ -229,21 +397,25 @@ function formatFinding(cn, { kind, ac, text }) {
   return `${kind.padEnd(9)} ${cn}/${ac}${text}`;
 }
 
+const FLAGS = new Set(['--plan', '--ma-tran']);
+
 export function main(argv, io) {
   const planMode = argv.includes('--plan');
+  const traceMode = argv.includes('--ma-tran');
   if (argv.includes('--version')) {
     io.out(VERSION);
     return 0;
   }
-  const wanted = argv.filter((arg) => arg !== '--plan');
+  const wanted = argv.filter((arg) => !FLAGS.has(arg));
   const bad = wanted.find((arg) => !CN_ARG.test(arg));
   if (bad) {
-    io.err(`Tham số lạ: ${bad}. Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx …]`);
+    io.err(`Tham số lạ: ${bad}. Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan | --ma-tran] [CN-xx …]`);
     return 2;
   }
   try {
     const rootDir = findRepoRoot(io.cwd);
     const config = loadConfig(rootDir);
+    const wiki = loadWiki(rootDir);
     const dirs = listCnDirs(rootDir);
     let targets;
     if (wanted.length > 0) {
@@ -252,6 +424,9 @@ export function main(argv, io) {
         if (!target) throw new SpecError(`${cn}: không có thư mục ${CN_ROOT.replace(/\\/g, '/')}/${cn}-…`);
         return target;
       });
+    } else if (traceMode) {
+      // Bảng truy vết cho lead xem cả CN chưa có plan
+      targets = dirs.filter((d) => d.hasSpec);
     } else {
       targets = dirs.filter((d) => d.hasPlan);
       if (targets.length === 0) {
@@ -259,9 +434,17 @@ export function main(argv, io) {
         return 0;
       }
     }
+    if (traceMode) {
+      if (targets.length === 0) io.out('Bảng truy vết: không có CN nào có spec.md');
+      targets.forEach((target, i) => {
+        if (i > 0) io.out('');
+        for (const line of traceCn({ rootDir, dir: target.dir, cn: target.cn, config, wiki }).split('\n')) io.out(line);
+      });
+      return 0;
+    }
     let errorCount = 0;
     for (const target of targets) {
-      const result = checkCn({ rootDir, dir: target.dir, cn: target.cn, config, planMode });
+      const result = checkCn({ rootDir, dir: target.dir, cn: target.cn, config, planMode, wiki });
       for (const f of result.errors) io.out(formatFinding(result.cn, f));
       for (const f of result.notes) io.out(formatFinding(result.cn, f));
       errorCount += result.errors.length;

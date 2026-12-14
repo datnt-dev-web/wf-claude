@@ -33,12 +33,12 @@ Nhân viên đặt phòng họp theo giờ, quản lý duyệt, hệ thống nh�
 | Duyệt đặt phòng | | ✓ |
 
 ## 3. Yêu cầu
-| Mã | Lời khách (trích) | Hiểu theo kỹ thuật | Loại | Độ rõ |
-| --- | --- | --- | --- | --- |
-| YC-01 | "Ai cũng phải đăng nhập" | Đăng nhập bằng tài khoản công ty | Chức năng | Rõ |
-| YC-02 | "Đặt phòng theo giờ, không được trùng" | Đặt theo khung giờ, chặn trùng | Chức năng | Rõ |
-| YC-03 | "Quản lý duyệt rồi mới chốt" | Đặt xong ở trạng thái Chờ duyệt | Chức năng | Rõ |
-| YC-04 | "Nhắc mọi người trước giờ họp" | Nhắc trước giờ họp | Chức năng | Mơ hồ |
+| Mã | Lời khách (trích) | Hiểu theo kỹ thuật | Loại | Độ rõ | Nguồn | Trạng thái |
+| --- | --- | --- | --- | --- | --- | --- |
+| YC-01 | "Ai cũng phải đăng nhập" | Đăng nhập bằng tài khoản công ty | Chức năng | Rõ | yeu-cau.md · 01-12-2026 | Hiệu lực |
+| YC-02 | "Đặt phòng theo giờ, không được trùng" | Đặt theo khung giờ, chặn trùng | Chức năng | Rõ | yeu-cau.md · 01-12-2026 | Hiệu lực |
+| YC-03 | "Quản lý duyệt rồi mới chốt" | Đặt xong ở trạng thái Chờ duyệt | Chức năng | Rõ | yeu-cau.md · 01-12-2026 | Hiệu lực |
+| YC-04 | "Nhắc mọi người trước giờ họp" | Nhắc trước giờ họp | Chức năng | Mơ hồ | yeu-cau.md · 01-12-2026 | Hiệu lực |
 
 ## 4. Chức năng
 | Mã | Tên | YC nguồn | Phụ thuộc | Đợt | Spec | Story |

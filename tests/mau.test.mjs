@@ -105,3 +105,22 @@ test('mẫu PR việc lẻ: có khối phạm vi ảnh hưởng', () => {
   assert.ok(pr.includes('## Phạm vi ảnh hưởng'));
   assert.ok(pr.includes('Đo bằng'));
 });
+
+test('mẫu wiki: bảng YC có cột Nguồn, Trạng thái; có mục 10 Thay đổi yêu cầu', () => {
+  const wiki = read('wiki.md');
+  assert.ok(wiki.includes('| Mã | Lời khách (trích) | Hiểu theo kỹ thuật | Loại | Độ rõ | Nguồn | Trạng thái |'));
+  assert.match(wiki, /^## 10\. Thay đổi yêu cầu$/m);
+  assert.ok(wiki.includes('| Việc | Ngày | Lời khách (trích) | YC | CN · tình trạng | AC bị ảnh hưởng | Việc tiếp |'));
+});
+
+test('mẫu spec: có cách ghi AC bỏ và dòng lịch sử mang mã lần đổi', () => {
+  const spec = read('spec.md');
+  assert.ok(spec.includes('Không (bỏ, TF-'));
+  assert.ok(spec.includes('(bỏ)'));
+});
+
+test('mẫu PR: mục Truy vết lấy từ soat-ac --ma-tran, bỏ bảng AC đã phủ', () => {
+  const pr = read('pr.md');
+  assert.ok(pr.includes('soat-ac.mjs --ma-tran CN-xx'));
+  assert.ok(!pr.includes('## AC đã phủ'));
+});

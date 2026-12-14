@@ -6,11 +6,15 @@ Task con: TF-<id> (P1), TF-<id> (P2)
 ## Spec
 `docs/chuc-nang/CN-xx-<slug>/spec.md` · Plan: `docs/chuc-nang/CN-xx-<slug>/plan.md`
 
-## AC đã phủ
-| AC | Kiểm bằng | Test |
-| --- | --- | --- |
-| AC-01 | API | `<file>:<dòng>` · `CN-xx/AC-01: …` |
-| AC-04 | Không (Demo) | — |
+## Truy vết
+Kết quả của `node scripts/quy-trinh/soat-ac.mjs --ma-tran CN-xx`, dán nguyên văn:
+
+CN-xx · <Tên chức năng> · story TF-<id>
+
+| Nguồn | AC | Loại | Kiểm bằng | Task | Test | Kết quả |
+| --- | --- | --- | --- | --- | --- | --- |
+| YC-… | AC-01 | Chính | API | P1.1 · TF-<id> | <file>:<dòng> | Pass (<ngày>) |
+| — | AC-04 | Trạng thái | Không (Demo) | P2.2 · TF-<id> | — | — |
 
 ## Kiểm tay
 - AC-xx: <các bước đã làm, kết quả> (chế độ Demo: một lượt đi tay luồng chính trên giao diện)

@@ -22,7 +22,7 @@ Các bước người dùng đi qua. Dùng mermaid nếu luồng hoặc trạng 
 ## 3. Case nghiệm thu
 Mỗi dòng là một case kiểm được. **Test chỉ được sinh từ bảng này**, tên test mang mã `CN-xx/AC-yy`. Phải có case cho: luồng chính, từng ngoại lệ, từng vai trò không được phép, và trạng thái rỗng / đang tải / lỗi. Then ghi dữ liệu cụ thể (mã HTTP, câu thông báo, con số), vì test lấy giá trị mong đợi từ đây.
 
-"Kiểm bằng" là một trong: `API` (test tích hợp backend) / `Unit` / `E2E` / `Màn` (test component, màn hình) / `Tay` / `Không (<lý do>)` / `Chờ TF-<id> (<giá trị dự kiến>)`. Chọn theo bảng "Test theo rủi ro" ngay dưới. "Kết quả" điền khi kiểm thử: `Pass (<ngày>)` / `Fail`.
+"Kiểm bằng" là một trong: `API` (test tích hợp backend) / `Unit` / `E2E` / `Màn` (test component, màn hình) / `Tay` / `Không (<lý do>)` / `Chờ TF-<id> (<giá trị dự kiến>)` / `Không (bỏ, TF-<lần đổi>)`. Chọn theo bảng "Test theo rủi ro" ngay dưới. "Kết quả" điền khi kiểm thử: `Pass (<ngày>)` / `Fail`.
 
 | Mã | Loại | Given | When | Then | Nguồn | Kiểm bằng | Kết quả |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,7 +47,11 @@ Test theo rủi ro: chọn "Kiểm bằng" cho TỪNG AC.
 - Quyền (chế độ Thật): mỗi module có MỘT test ma trận có tham số (vai trò × endpoint → mã HTTP và câu thông báo), gồm mọi vai trò không được phép, người chưa đăng nhập, và một ca đối chứng đúng vai trò thì qua. AC quyền ghi `API (ma trận quyền)`.
 - Ngoại lệ kiểm dữ liệu (thiếu trường, sai định dạng…): gộp vào một test có tham số, mỗi dòng một AC.
 - Repo chưa có công cụ test cho loại đó thì ghi `Tay` và nêu khi trình lead; không tự thêm thư viện.
-- AC thêm vào CN đã merge (sửa lỗi, đổi yêu cầu, chuyển Demo sang Thật): ghi `Chờ TF-<id> (<giá trị dự kiến>)`, với <id> là việc sẽ làm AC đó.
+- AC thêm hoặc sửa trên CN đã merge (sửa lỗi, đổi yêu cầu, chuyển Demo sang Thật): ghi `Chờ TF-<id> (<giá trị dự kiến>)`, với <id> là việc sẽ làm AC đó.
+- Đổi yêu cầu (mục 10 của wiki). Không xóa, không đánh số lại AC.
+  - AC sửa: giữ mã, sửa Given/When/Then và Nguồn, xóa ô Kết quả.
+  - AC bỏ: giữ dòng, "Kiểm bằng" là `Không (bỏ, TF-<lần đổi>)`. CN đã merge thì ghi `Chờ TF-<việc mới> (bỏ)`, việc đó gỡ test rồi đổi thành `Không (bỏ, TF-<lần đổi>)`.
+  - Nguồn của AC còn hiệu lực chỉ ghi YC đang hiệu lực.
 -->
 
 ## 4. Quy tắc riêng
@@ -92,3 +96,4 @@ Thứ đã có sẽ dùng lại (file:dòng).
 
 ## 9. Lịch sử thay đổi
 - <DD-MM-YYYY>: Tạo spec.
+<!-- Đổi yêu cầu: - <DD-MM-YYYY> · TF-<lần đổi>: thêm AC-05, sửa AC-02, bỏ AC-03 -->
