@@ -1,5 +1,11 @@
+// quy-trinh 0.1.0: chép từ plugin, đừng sửa tay trong repo dự án
+// Soát AC: mỗi AC kiểm tự động trong spec phải có test mang mã CN-xx/AC-yy.
+// Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx …]   (--version: in phiên bản)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const VERSION = '0.1.0';
 
 const CONFIG_PATH = join('.claude', 'quy-trinh.json');
 
@@ -163,4 +169,118 @@ export function scanTestRefs(rootDir, files, cn) {
     });
   }
   return refs;
+}
+
+const CN_DIR = /^(CN-\d{2,})(-|$)/;
+const CN_ARG = /^CN-\d{2,}$/;
+const CN_ROOT = join('docs', 'chuc-nang');
+
+export function listCnDirs(rootDir) {
+  const base = join(rootDir, CN_ROOT);
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && CN_DIR.test(entry.name))
+    .map((entry) => {
+      const dir = join(base, entry.name);
+      return { cn: CN_DIR.exec(entry.name)[1], dir, hasPlan: existsSync(join(dir, 'plan.md')) };
+    })
+    .sort((a, b) => a.cn.localeCompare(b.cn));
+}
+
+export function checkCn({ rootDir, dir, cn, config, planMode }) {
+  const specPath = join(dir, 'spec.md');
+  if (!existsSync(specPath)) throw new SpecError(`${cn}: không có spec.md trong ${dir}`);
+  let acs;
+  try {
+    acs = parseAcTable(readFileSync(specPath, 'utf8'));
+  } catch (error) {
+    if (error instanceof SpecError) throw new SpecError(`${cn}: ${error.message}`);
+    throw error;
+  }
+  const refs = scanTestRefs(rootDir, listTestFiles(rootDir, config.testFiles), cn);
+  const errors = [];
+  const notes = [];
+  const finding = (kind, ac, text) => ({ kind, ac, text });
+
+  for (const { code, check } of acs) {
+    const kind = classifyCheck(check, config.automatedChecks);
+    const found = refs.get(code) ?? [];
+    if (kind.type === 'pending') {
+      notes.push(finding('CHỜ', code, `: chờ ${kind.taskKey} (${kind.planned})`));
+    } else if (kind.type === 'auto') {
+      if (found.length === 0) {
+        errors.push(finding('THIẾU', code, ` (${check}): chưa có test`));
+      } else if (!planMode && found.every((ref) => ref.todo)) {
+        for (const ref of found) errors.push(finding('CÒN TODO', code, `: còn todo ở ${ref.file}:${ref.line}`));
+      }
+    }
+  }
+  const known = new Set(acs.map((ac) => ac.code));
+  for (const [code, found] of refs) {
+    if (!known.has(code)) {
+      errors.push(finding('THỪA', code, `: có test ở ${found[0].file}:${found[0].line} nhưng spec không có AC này`));
+    }
+  }
+  return { cn, errors, notes };
+}
+
+function formatFinding(cn, { kind, ac, text }) {
+  // text bắt đầu bằng ": …" hoặc " (API): …", nối thẳng sau mã
+  return `${kind.padEnd(9)} ${cn}/${ac}${text}`;
+}
+
+export function main(argv, io) {
+  const planMode = argv.includes('--plan');
+  if (argv.includes('--version')) {
+    io.out(VERSION);
+    return 0;
+  }
+  const wanted = argv.filter((arg) => arg !== '--plan');
+  const bad = wanted.find((arg) => !CN_ARG.test(arg));
+  if (bad) {
+    io.err(`Tham số lạ: ${bad}. Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx …]`);
+    return 2;
+  }
+  try {
+    const rootDir = findRepoRoot(io.cwd);
+    const config = loadConfig(rootDir);
+    const dirs = listCnDirs(rootDir);
+    let targets;
+    if (wanted.length > 0) {
+      targets = wanted.map((cn) => {
+        const target = dirs.find((d) => d.cn === cn);
+        if (!target) throw new SpecError(`${cn}: không có thư mục ${CN_ROOT.replace(/\\/g, '/')}/${cn}-…`);
+        return target;
+      });
+    } else {
+      targets = dirs.filter((d) => d.hasPlan);
+      if (targets.length === 0) {
+        io.out('Soát AC: không có CN nào có plan.md');
+        return 0;
+      }
+    }
+    let errorCount = 0;
+    for (const target of targets) {
+      const result = checkCn({ rootDir, dir: target.dir, cn: target.cn, config, planMode });
+      for (const f of result.errors) io.out(formatFinding(result.cn, f));
+      for (const f of result.notes) io.out(formatFinding(result.cn, f));
+      errorCount += result.errors.length;
+    }
+    io.out(`Soát AC: ${targets.length} CN, ${errorCount === 0 ? 'đạt' : `${errorCount} lỗi`}`);
+    return errorCount === 0 ? 0 : 1;
+  } catch (error) {
+    if (error instanceof ConfigError || error instanceof SpecError) {
+      io.err(error.message);
+      return 2;
+    }
+    throw error;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = main(process.argv.slice(2), {
+    out: (line) => process.stdout.write(`${line}\n`),
+    err: (line) => process.stderr.write(`${line}\n`),
+    cwd: process.cwd(),
+  });
 }
