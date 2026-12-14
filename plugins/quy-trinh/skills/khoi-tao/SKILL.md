@@ -61,7 +61,7 @@ Chuyển sang branch tài liệu (`quy-tac-chung.md` mục 5) trước, rồi m�
 **b. `.claude/settings.json`**: đọc file cũ (không có thì bắt đầu từ `{}`), thêm hai khóa dưới đây, giữ nguyên mọi khóa khác (`permissions`, `hooks`…), ghi lại JSON thụt 2 dấu cách:
 
 ```json
-"extraKnownMarketplaces": { "quy-trinh-claude": { "source": { "source": "github", "repo": "HopPhu/quy-trinh-claude" } } },
+"extraKnownMarketplaces": { "quy-trinh-claude": { "source": { "source": "github", "repo": "datnt-dev-web/wf-claude" } } },
 "enabledPlugins": { "quy-trinh@quy-trinh-claude": true }
 ```
 
