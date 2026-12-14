@@ -1,0 +1,19 @@
+{
+  "name": "quy-trinh-claude",
+  "owner": {
+    "name": "HopPhu"
+  },
+  "metadata": {
+    "description": "Plugin quy-trinh: quy trình giao việc dùng chung của nhóm (wiki, spec, giao việc TaskFlow, plan, code)"
+  },
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ],
+  "plugins": [
+    {
+      "name": "quy-trinh",
+      "source": "./plugins/quy-trinh",
+      "description": "Quy trình giao việc: wiki → spec → story → plan → code"
+    }
+  ]
+}

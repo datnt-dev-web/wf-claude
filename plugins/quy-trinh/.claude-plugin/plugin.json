@@ -1,0 +1,9 @@
+{
+  "name": "quy-trinh",
+  "version": "0.1.0",
+  "description": "Quy trình giao việc cho nhóm: wiki → spec → story → plan → code, mã TF-<id> xuyên suốt, test bám AC",
+  "author": { "name": "HopPhu" },
+  "dependencies": [
+    { "name": "superpowers", "marketplace": "claude-plugins-official" }
+  ]
+}
