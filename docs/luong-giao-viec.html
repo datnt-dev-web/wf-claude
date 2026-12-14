@@ -61,7 +61,17 @@
     .install > li::before { content: counter(buoc); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid rgba(35,72,201,0.45); border-radius: 50%; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: var(--color-accent); }
     .install b { font-weight: 600; }
     .install .cmd { margin-top: 0.45rem; }
-    @media (max-width: 1100px) { .install, .faq { grid-template-columns: 1fr; } }
+    .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .lane { background: #ffffff; border: 1px solid var(--color-rule); border-top: 3px solid var(--color-muted); border-radius: 6px; padding: 1rem 1.2rem; font-size: 0.88rem; line-height: 1.6; display: grid; gap: 0.55rem; align-content: start; }
+    .lane-nho { border-top-color: #21706a; }
+    .lane-vua { border-top-color: var(--color-accent); }
+    .lane-lon { border-top-color: var(--color-ink); }
+    .lane h3 { font-size: 1rem; font-weight: 600; }
+    .lane .sub { font-size: 0.84rem; color: var(--color-muted); margin-top: -0.4rem; }
+    .lane ul { padding-left: 1.1rem; color: var(--color-ink); }
+    .lane b { font-weight: 600; }
+    .lane .vi-du { font-size: 0.84rem; color: var(--color-muted); font-style: italic; }
+    @media (max-width: 1100px) { .install, .faq, .lanes { grid-template-columns: 1fr; } }
     .loop-table { min-width: 860px; }
     .loop-table td:first-child { color: var(--color-accent); }
     .loop-table td { line-height: 1.55; }
@@ -82,7 +92,7 @@
     <p class="eyebrow">Quy trình · plugin quy-trinh 0.1.0</p>
     <h1>Quy trình giao việc theo bộ skill dùng chung</h1>
     <p class="lede">Trang này dành cho cả nhóm. <b>Lead</b> viết tài liệu (wiki, spec) và giao story trên TaskFlow. <b>Thành viên</b> nhận story rồi gọi hai lệnh để Claude lập plan, viết test, code và mở PR theo cùng một khuôn. Mã <code>TF-&lt;id&gt;</code> đi từ story tới branch, commit và PR, nhờ vậy TaskFlow tự cập nhật tiến độ.</p>
-    <p class="toc"><a href="#bat-dau">Bắt đầu nhanh</a> · <a href="#cai-dat">Cài một lần</a> · <a href="#vong-lam-viec">Một vòng làm việc</a> · <a href="#quy-tac">Quy tắc</a> · <a href="#hoi-nhanh">Hỏi nhanh</a> · <a href="#h1">1 · Tổng quan</a> · <a href="#h2">2 · Mã TF</a> · <a href="#h3">3 · Test tự động</a> · <a href="#h4">4 · code.md</a> · <a href="#h5">5 · Ví dụ</a> · <a href="#h6">Bảng mã</a></p>
+    <p class="toc"><a href="#bat-dau">Bắt đầu nhanh</a> · <a href="#chon-lan">Chọn làn</a> · <a href="#cai-dat">Cài một lần</a> · <a href="#vong-lam-viec">Một vòng làm việc</a> · <a href="#quy-tac">Quy tắc</a> · <a href="#hoi-nhanh">Hỏi nhanh</a> · <a href="#h1">1 · Tổng quan</a> · <a href="#h2">2 · Mã TF</a> · <a href="#h3">3 · Test tự động</a> · <a href="#h4">4 · code.md</a> · <a href="#h5">5 · Ví dụ</a> · <a href="#h6">Bảng mã</a></p>
 
     <h2 id="bat-dau">Bắt đầu nhanh: bạn gọi lệnh nào</h2>
     <p class="note">Mọi lệnh gõ trong Claude Code, ở thư mục repo dự án. Dòng đầu mỗi kết quả in phiên bản plugin, ví dụ <code>quy-trinh 0.1.0</code>, để biết ai đang dùng bản cũ.</p>
@@ -94,7 +104,7 @@
           <li><span class="cmd"><code>/quy-trinh:plan TF-&lt;mã story&gt;</code></span>
             <span class="when"><b>Gọi một lần khi nhận story.</b> Claude đọc spec, viết <code>plan.md</code> (tối đa 6 phase), tạo mỗi phase một task con trên TaskFlow, thêm khung test cho từng AC, rồi tạo branch <code>feature/TF-&lt;mã&gt;-…</code>. Bạn đọc tóm tắt và tự duyệt.</span></li>
           <li><span class="cmd"><code>/quy-trinh:code</code></span>
-            <span class="when"><b>Gọi lại tới khi xong story.</b> Claude làm tiếp từ task chưa xong đầu tiên trong <code>plan.md</code>: test trước, code sau, commit mang mã task con. Phase xanh thì hỏi bạn rồi chuyển task con sang Xong. Xong mọi phase thì mở PR. Muốn làm đúng một task: <code>/quy-trinh:code P1.2</code>.</span></li>
+            <span class="when"><b>Gọi lại tới khi xong story.</b> Claude làm tiếp từ task chưa xong đầu tiên trong <code>plan.md</code>: test trước, code sau, commit mang mã task con. Phase xanh thì hỏi bạn rồi chuyển task con sang Xong. Xong mọi phase thì mở PR. Muốn làm đúng một task: <code>/quy-trinh:code P1.2</code>. Việc lẻ (sửa lỗi, đổi nhỏ) thì gõ kèm mã việc: <code>/quy-trinh:code TF-305</code>.</span></li>
         </ul>
       </section>
       <section class="card" aria-labelledby="the-lead">
@@ -107,6 +117,45 @@
           <li><span class="cmd"><code>/quy-trinh:spec CN-02</code></span><span class="when">Spec và bảng case nghiệm thu (AC)</span></li>
           <li><span class="cmd"><code>/quy-trinh:giao-viec CN-02</code></span><span class="when">Tạo story trên TaskFlow, chọn người làm và deadline</span></li>
         </ul>
+      </section>
+    </div>
+
+    <h2 id="chon-lan">Chọn làn trước khi làm</h2>
+    <p class="note">Không phải việc nào cũng đi trọn vòng wiki → spec → story → plan. Gõ <code>/quy-trinh:code TF-&lt;mã việc&gt;</code>: Claude xếp làn, nói lý do, và dừng lại nếu việc phình ra quá làn đang làm.</p>
+    <div class="lanes">
+      <section class="lane lane-nho" aria-labelledby="lan-nho">
+        <h3 id="lan-nho">Làn Nhỏ</h3>
+        <p class="sub">Sửa lỗi rõ nguyên nhân, đổi chữ, giao diện, cấu hình</p>
+        <ul>
+          <li>Tối đa 3 file code, không kể test</li>
+          <li>Không đổi contract: request/response, schema DB, quyền</li>
+          <li>Không chạm hành vi mà một AC mô tả</li>
+        </ul>
+        <p><b>Tài liệu:</b> không có. <b>Test:</b> sửa lỗi thì có một test tái hiện, thấy fail rồi mới sửa.</p>
+        <p><span class="cmd"><code>/quy-trinh:code TF-&lt;mã việc&gt;</code></span></p>
+        <p class="vi-du">Ví dụ: danh sách lượt đặt không xếp theo giờ bắt đầu.</p>
+      </section>
+      <section class="lane lane-vua" aria-labelledby="lan-vua">
+        <h3 id="lan-vua">Làn Vừa</h3>
+        <p class="sub">Như làn Nhỏ, nhưng chạm hành vi của một CN đã có spec</p>
+        <ul>
+          <li>Lỗi làm sai một AC, hoặc lỗi ở chỗ chưa có AC nào phủ</li>
+          <li>Hoặc lead muốn đổi nhỏ một AC</li>
+        </ul>
+        <p><b>Tài liệu:</b> sửa hoặc thêm đúng dòng AC trong <code>spec.md</code>, ngay trong PR code. <b>Test:</b> mang mã AC đó, thấy fail rồi mới sửa.</p>
+        <p><span class="cmd"><code>/quy-trinh:code TF-&lt;mã việc&gt;</code></span></p>
+        <p class="vi-du">Ví dụ: đặt 10–11h ngay sau lượt 9–10h bị báo trùng giờ; thêm <code>CN-02/AC-05</code> vào spec.</p>
+      </section>
+      <section class="lane lane-lon" aria-labelledby="lan-lon">
+        <h3 id="lan-lon">Làn Lớn</h3>
+        <p class="sub">Chức năng mới, hoặc vượt một dấu hiệu của làn Nhỏ, Vừa</p>
+        <ul>
+          <li>Đổi contract, xuyên nhiều tầng</li>
+          <li>Còn quyết định thiết kế để mở</li>
+        </ul>
+        <p><b>Tài liệu:</b> wiki, spec, story, plan, như các hình bên dưới. <b>Test:</b> mỗi AC một test, khung có từ lúc lập plan.</p>
+        <p><span class="cmd"><code>/quy-trinh:plan TF-&lt;story&gt;</code></span></p>
+        <p class="vi-du">Ví dụ: CN-03 Duyệt, hủy đặt phòng và gửi email.</p>
       </section>
     </div>
 
@@ -143,7 +192,7 @@
       <li class="warn"><b>Chỉ code trên branch của story</b> (<code>feature/TF-&lt;mã&gt;-…</code>). Không đẩy thẳng vào <code>develop</code>: ở TaskFlow, đẩy vào đó là deploy lên production.</li>
       <li class="warn"><b>Không tự merge PR.</b> Lead merge khi CI xanh và đủ AC.</li>
       <li><b>Spec do lead viết.</b> Thấy sai hoặc thiếu thì báo lead sửa, rồi gọi lại <code>/quy-trinh:plan TF-&lt;mã&gt;</code> để cập nhật plan.</li>
-      <li><b>Giữ nguyên tên test</b> <code>CN-xx/AC-yy: …</code>. Lệnh soát AC dựa vào tên này để biết AC nào đã có test.</li>
+      <li><b>Giữ nguyên tên test</b> <code>CN-xx/AC-yy: …</code> (làn Vừa, Lớn). Lệnh soát AC dựa vào tên này để biết AC nào đã có test.</li>
       <li><b>Giá trị mong đợi chép từ bảng AC</b>, không chép từ kết quả code đang chạy.</li>
       <li><b>Thêm module mới thì sửa <code>docs/code.md</code></b> trong cùng PR.</li>
     </ul>

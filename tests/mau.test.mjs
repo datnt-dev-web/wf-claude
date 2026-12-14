@@ -51,3 +51,21 @@ test('mẫu mục CLAUDE.md: ghi các điểm phủ lên superpowers', () => {
   assert.ok(section.includes('docs/superpowers/plans/'));
   assert.ok(section.includes('finishing-a-development-branch'));
 });
+
+test('mẫu mục CLAUDE.md: có bảng ba làn và lệnh cho việc lẻ', () => {
+  const section = read('claude-md.md');
+  assert.ok(section.includes('| Làn | Dấu hiệu | Tài liệu | Lệnh |'));
+  for (const lane of ['**Nhỏ**', '**Vừa**', '**Lớn**']) assert.ok(section.includes(lane), lane);
+  assert.ok(section.includes('/quy-trinh:code TF-'));
+});
+
+test('mẫu mục CLAUDE.md: quy tắc "không có AC" chỉ áp cho làn Vừa, Lớn', () => {
+  const lines = read('claude-md.md').split(/\r?\n/).filter((line) => line.includes('Không có AC'));
+  assert.ok(lines.length > 0);
+  for (const line of lines) assert.ok(line.includes('Vừa'), line);
+});
+
+test('mẫu PR việc lẻ: dòng đầu ghi mã việc và làn', () => {
+  const firstLine = read('pr-nho-vua.md').split(/\r?\n/).find((line) => line.trim() !== '');
+  assert.match(firstLine, /^Việc: TF-<id> · Làn: /);
+});

@@ -2,6 +2,16 @@
 
 Dự án này giao việc và làm việc theo plugin `quy-trinh` (cài kèm `superpowers`). Không dùng skill `phat-trien-module` cho dự án này.
 
+**Chọn làn trước khi làm.** Chỉ làn Lớn đi trọn vòng wiki → spec → story → plan.
+
+| Làn | Dấu hiệu | Tài liệu | Lệnh |
+| --- | --- | --- | --- |
+| **Nhỏ** | Việc TF thường (không phải story có dòng `Spec:`). Sửa lỗi rõ nguyên nhân, đổi chữ, giao diện hay cấu hình. Tối đa 3 file code (không kể test). Không đổi contract (hình dạng request/response, schema DB, quyền). Không chạm hành vi mà một AC mô tả | Không có | `/quy-trinh:code TF-<id>` |
+| **Vừa** | Như làn Nhỏ, nhưng chạm hành vi mà một AC của CN đã có spec mô tả: lỗi làm sai AC, lỗi ở chỗ chưa có AC phủ, hoặc lead muốn đổi nhỏ một AC | Sửa hoặc thêm đúng các dòng AC liên quan trong `spec.md`, kèm một dòng ở mục 9, trong cùng PR code | `/quy-trinh:code TF-<id>` |
+| **Lớn** | CN mới, hoặc vượt một dấu hiệu ở trên: đổi contract, xuyên nhiều tầng, còn quyết định thiết kế để mở | Wiki, spec, story, plan | `/quy-trinh:plan TF-<story>`, rồi `/quy-trinh:code` |
+
+Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra giữa chừng) thì dừng trước khi sửa tiếp, nêu dấu hiệu bị vượt và đề nghị lead chuyển làn.
+
 **Tài liệu**
 - `docs/wiki.md`: wiki chung. Dòng `> Chế độ: Thật / Demo` ở đầu áp cho cả dự án.
 - `docs/code.md`: bản đồ code, quy ước đặt file, helper dùng lại, lệnh chạy và test.
@@ -14,13 +24,16 @@ Dự án này giao việc và làm việc theo plugin `quy-trinh` (cài kèm `su
 | Lead | `/quy-trinh:wiki`, `/quy-trinh:code-md`, `/quy-trinh:spec CN-xx`, `/quy-trinh:giao-viec CN-xx` | Mỗi đợt tài liệu, trên branch tài liệu `feature/TF-<id>-tai-lieu-<dot>` |
 | Thành viên | `/quy-trinh:plan TF-<story>` | Nhận story mới, hoặc nhắn mã story chưa có plan |
 | Thành viên | `/quy-trinh:code` | Nói "làm tiếp", "code tiếp", hoặc nhắn mã task con `TF-<id>` |
+| Thành viên | `/quy-trinh:code TF-<việc lẻ>` | Việc lẻ làn Nhỏ hoặc Vừa (sửa lỗi, đổi nhỏ): không cần spec hay plan |
 
 **Quy tắc mã**
 - Mỗi chức năng (CN) là một story trên TaskFlow; mỗi phase của plan là một task con.
 - Branch mang mã story: `feature/TF-<story>-<slug>` (bugfix thì `bugfix/…`).
 - Commit mang mã task con của phase đang làm: dòng đầu `TF-<task con>: <tóm tắt>`, thân có dòng `Phủ: CN-xx P1.2 · AC-02`.
 - Tiêu đề PR: `TF-<story>: CN-xx <Tên> (TF-<task con>, …)`.
-- Tên test chứa `CN-xx/AC-yy`. Không có AC thì không viết test: thấy thiếu test thì thêm AC vào spec trước (AC thêm sau khi CN đã merge ghi "Kiểm bằng" là `Chờ TF-<id> (<giá trị>)`).
+- Việc lẻ dùng một mã cho mọi chỗ: branch `bugfix/TF-<id>-<slug>` khi sửa lỗi, `feature/TF-<id>-<slug>` khi còn lại; commit `TF-<id>: <tóm tắt>` (làn Vừa thêm dòng `Phủ: CN-xx · AC-yy`); tiêu đề PR `TF-<id>: <tóm tắt>`. Không có task con.
+- Làn Vừa và Lớn: tên test chứa `CN-xx/AC-yy`. Không có AC thì không viết test (làn Vừa, Lớn): thấy thiếu test thì thêm AC vào spec trước. AC thêm qua PR tài liệu sau khi CN đã merge ghi "Kiểm bằng" là `Chờ TF-<id> (<giá trị>)`; AC thêm trong PR làn Vừa ghi giá trị thật.
+- Làn Nhỏ: test tái hiện lỗi đặt tên theo hành vi, không mang mã AC.
 - Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR.
 
 ### Khi dùng superpowers trong dự án này
@@ -29,6 +42,7 @@ Các điểm dưới đây đè lên cách làm mặc định của `superpowers
 - `writing-plans` (gọi trong `/quy-trinh:plan`): task có tiêu đề `### Task P1.2: <việc>` và dòng `**Phủ:** AC-…`; nhóm task theo phase mang mã TF; không hỏi chọn cách thực hiện ở cuối, bước sau là `/quy-trinh:code`.
 - `brainstorming` (gọi trong `/quy-trinh:spec` khi CN còn quyết định thiết kế để mở): ghi kết quả vào mục 7 của `spec.md`; không tạo file trong `docs/superpowers/specs/`; không gọi `writing-plans` sau khi lead duyệt, vì plan là việc của người nhận story.
 - `executing-plans` hoặc `subagent-driven-development` (gọi trong `/quy-trinh:code`, chế độ Thật): làm ngay trên branch story, không tạo worktree; commit theo quy tắc mã ở trên và đánh dấu `- [x]` trong `plan.md`; hết mỗi phase thì dừng để chuyển task con trên TaskFlow; vẫn chạy lượt review cả nhánh.
+- Làn Nhỏ, Vừa: không dùng `writing-plans`, `executing-plans` và lượt review cả nhánh. Chỉ dùng `systematic-debugging` khi là lỗi, `test-driven-development` cho test tái hiện (chế độ Thật) và `verification-before-completion`.
 - Xong việc thì mở PR theo `/quy-trinh:code`; không merge tại máy, không dùng `finishing-a-development-branch`.
 - Chế độ Demo: `/quy-trinh:code` không dùng `executing-plans` và `test-driven-development`; code trước, test luồng chính sau.
-- Review Focus hay gỡ lỗi đòi thêm test: thêm AC vào spec trước, rồi mới viết test mang mã AC đó.
+- Review Focus hay gỡ lỗi đòi thêm test (làn Vừa, Lớn): thêm AC vào spec trước, rồi mới viết test mang mã AC đó.
