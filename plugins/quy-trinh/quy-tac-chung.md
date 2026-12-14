@@ -16,7 +16,11 @@ Câu trả lời đầu tiên gửi người dùng bắt đầu bằng dòng `qu
 
 ## 4. TaskFlow
 - Đọc hay ghi TaskFlow đều qua MCP `taskflow` (tool `mcp__taskflow__*`). Không thấy các tool đó thì dừng và báo: "Chưa có MCP `taskflow`. Cài bằng lệnh `claude mcp add …` ở mục MCP trong README của TaskFlow, rồi mở lại phiên."
-- Dự án TaskFlow là `taskflowProjectId` trong `.claude/quy-trinh.json`.
+- Dự án TaskFlow là `taskflowProjectId` trong `.claude/quy-trinh.json`, tên của nó là `taskflowProjectName`.
+- **Kiểm đúng dự án** trước lần đọc hay ghi TaskFlow đầu tiên của phiên: gọi `get_project_context` với `taskflowProjectId`. Tên dự án trả về khác `taskflowProjectName`, hoặc gọi lỗi, thì dừng, không đọc hay ghi gì thêm, và báo: "MCP `taskflow` đang trỏ tới dự án <id> · <tên trả về>, còn cấu hình ghi <taskflowProjectName>. Kiểm lại MCP (đúng máy chủ TaskFlow, đúng tài khoản) hoặc `.claude/quy-trinh.json`." Mã `TF-` đánh số chung cho mọi dự án và cùng một id có thể là hai dự án khác nhau ở hai máy chủ, nên chỉ so id là không đủ.
+- **Task phải thuộc dự án này:** mỗi task đọc bằng `get_task` (mã người dùng đưa, story, task con, việc tìm được) phải có `project.id` bằng `taskflowProjectId`. Khác thì dừng, không ghi gì, và báo: "TF-<id> thuộc dự án <project.name>, không phải <taskflowProjectName>. Kiểm lại mã việc."
+- Chỉ ghi vào task có sẵn (`update_task`, `add_task_dependency`, làm `parentId` hay `dependsOnIds` của `create_task`) khi task đó đã qua bước kiểm trên trong phiên này. Mọi `create_task` đều truyền `projectId` = `taskflowProjectId`.
+- Bảng trình trước khi ghi có dòng đầu `Dự án: <taskflowProjectName> (id <taskflowProjectId>)`, để người duyệt thấy việc sẽ ghi vào đâu.
 - **Ghi** (`create_task`, `update_task`, `add_task_dependency`), theo đúng thứ tự:
   1. Gọi `list_project_tasks` và bỏ những mục đã có (cùng tiêu đề, hoặc cùng cha và cùng tiêu đề). Nhờ vậy chạy lại skill không tạo trùng.
   2. Trình bảng những gì sẽ ghi (tiêu đề, người nhận, deadline, cha, phụ thuộc), rồi hỏi người dùng có đồng ý không.

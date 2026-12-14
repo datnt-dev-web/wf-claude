@@ -5,6 +5,7 @@ import { classifyCheck, main, parseCnTable, parseYcTable } from '../../plugins/q
 
 const CONFIG = JSON.stringify({
   taskflowProjectId: 3,
+  taskflowProjectName: 'Dự án mẫu',
   baseBranch: 'develop',
   automatedChecks: ['API'],
   testFiles: [{ glob: 'tests/**/*.test.mjs', todo: "test.todo('{name}');" }],

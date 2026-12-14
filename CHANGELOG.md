@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (15-12-2026)
+
+- Chống ghi nhầm dự án TaskFlow: `.claude/quy-trinh.json` thêm khóa bắt buộc `taskflowProjectName`. Trước lần đọc hay ghi đầu tiên, skill so tên dự án MCP trả về với tên này (MCP trỏ nhầm máy chủ hay tài khoản thì dừng). Mỗi task đọc bằng `get_task` phải thuộc đúng dự án, khác thì dừng. Bảng duyệt trước khi ghi có dòng `Dự án: …`.
+- Dự án đã khởi tạo bằng 0.1.0: thêm `"taskflowProjectName": "<tên dự án đúng như trên TaskFlow>"` vào `.claude/quy-trinh.json` và chép lại `scripts/quy-trinh/soat-ac.mjs`.
+
 ## 0.1.0 (15-12-2026)
 
 Bản đầu. Chạy thử với `superpowers` 7.0.2.

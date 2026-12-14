@@ -7,6 +7,7 @@ import { findRepoRoot, loadConfig } from '../../plugins/quy-trinh/scripts/soat-a
 
 const VALID = {
   taskflowProjectId: 3,
+  taskflowProjectName: 'Dự án mẫu',
   baseBranch: 'develop',
   automatedChecks: ['API', 'Unit'],
   testFiles: [{ glob: 'tests/**/*.test.mjs', todo: "test.todo('{name}');" }],
@@ -62,4 +63,10 @@ test('chạy từ thư mục con vẫn tìm được gốc repo', () => {
 test('không có cấu hình thì bảo chạy khoi-tao', () => {
   const root = makeRepo({ 'README.md': '# x' });
   assert.throws(() => findRepoRoot(root), { name: 'ConfigError', message: /quy-trinh:khoi-tao/ });
+});
+
+test('thiếu tên dự án TaskFlow thì báo lỗi: tên dùng để chắc MCP đang trỏ đúng dự án', () => {
+  const { taskflowProjectName, ...rest } = VALID;
+  assert.throws(() => loadConfig(repoWith(rest)), { name: 'ConfigError', message: /taskflowProjectName/ });
+  assert.throws(() => loadConfig(repoWith({ ...VALID, taskflowProjectName: '  ' })), { name: 'ConfigError', message: /taskflowProjectName/ });
 });

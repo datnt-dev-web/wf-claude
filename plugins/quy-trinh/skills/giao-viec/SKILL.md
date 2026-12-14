@@ -18,7 +18,7 @@ Một CN là một story trên TaskFlow, và **mỗi story đúng một người
 
 ## 1. Chuẩn bị
 - Branch tài liệu theo `quy-tac-chung.md` mục 5. Có `--theo TF-<đổi>` thì đó là branch của lần đổi.
-- Dự án TaskFlow là `taskflowProjectId` trong `.claude/quy-trinh.json`. Gọi `get_project_context` để có thành viên (id, tên, vai trò) và các trạng thái.
+- Dự án TaskFlow là `taskflowProjectId` trong `.claude/quy-trinh.json`; kiểm đúng dự án theo `quy-tac-chung.md` mục 4. Gọi `get_project_context` để có thành viên (id, tên, vai trò) và các trạng thái.
 - Với mỗi CN trong `$ARGUMENTS`:
   - tìm dòng của CN trong bảng chức năng của `docs/wiki.md`; không có thì báo lead và bỏ qua CN đó;
   - cột Spec trống, hoặc file spec không có: báo lead gọi `/quy-trinh:spec CN-xx` trước và bỏ qua CN đó;

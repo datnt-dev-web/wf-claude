@@ -30,7 +30,7 @@ Kết quả là các file sau, đều nằm trong repo dự án và được com
 - Đã có `.claude/quy-trinh.json`: báo repo đã khởi tạo, rồi hỏi lead muốn làm gì: chép lại `soat-ac.mjs` bản mới, hay sửa một mục cấu hình. Chỉ làm phần lead chọn.
 
 ## 2. Hỏi lead một lần, gộp trong một tin
-1. **Dự án TaskFlow:** gọi `list_projects`, trình bảng `id · tên` và hỏi lead chọn dự án. Không tự chọn, kể cả khi lead nói "dự án đầu tiên": trình bảng để lead xác nhận đúng tên.
+1. **Dự án TaskFlow:** gọi `list_projects`, trình bảng `id · tên` và hỏi lead chọn dự án. Không tự chọn, kể cả khi lead nói "dự án đầu tiên": trình bảng để lead xác nhận đúng tên. Ghi id vào `taskflowProjectId` và tên đúng như `list_projects` trả về vào `taskflowProjectName`; các skill khác so tên này để chắc MCP đang trỏ đúng dự án.
 2. **Nhánh gốc** (`baseBranch`): đề xuất `develop` nếu `origin/develop` có, không thì nhánh mặc định của `origin`.
 3. **Lệnh** (`commands`): đề xuất lệnh lấy từ scripts trong `package.json`, Makefile hoặc CI có sẵn, gồm `install`, `lint`, `typecheck`, `build`, `test`. Lệnh nào repo không có thì bỏ khóa đó, không bịa. Riêng `test` là bắt buộc: repo chưa có lệnh test thì hỏi lead lệnh sẽ dùng. Repo có dependency trong `package.json` thì `install` là `npm ci` (có `package-lock.json`) hoặc lệnh cài của trình quản lý gói đang dùng; không có dependency thì bỏ `install`.
 4. **Kiểm tự động** (`automatedChecks`) và **file test** (`testFiles`): đề xuất theo công cụ test đang có:
@@ -52,6 +52,7 @@ Chuyển sang branch tài liệu (`quy-tac-chung.md` mục 5) trước, rồi m�
 ```json
 {
   "taskflowProjectId": 12,
+  "taskflowProjectName": "Đặt phòng họp",
   "baseBranch": "develop",
   "automatedChecks": ["API", "Unit"],
   "testFiles": [{ "glob": "tests/**/*.test.mjs", "todo": "test.todo('{name}');" }],

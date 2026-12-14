@@ -323,6 +323,7 @@ function main(argv) {
     files['.claude/quy-trinh.json'] = `${JSON.stringify(
       {
         taskflowProjectId: projectId,
+        taskflowProjectName: 'Thử quy trình',
         baseBranch: 'develop',
         automatedChecks: ['API', 'Unit'],
         testFiles: [{ glob: 'tests/**/*.test.mjs', todo: "test.todo('{name}');" }],

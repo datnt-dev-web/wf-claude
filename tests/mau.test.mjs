@@ -230,3 +230,18 @@ test('skill code: xếp làn trước, phủ lên executing-plans, mã TF trong 
     'Không bao giờ merge',
   ]) assert.ok(skill.includes(text), text);
 });
+
+test('quy tắc chung: kiểm đúng dự án TaskFlow trước khi đọc, ghi', () => {
+  const rules = readPlugin('quy-tac-chung.md');
+  for (const text of [
+    '`taskflowProjectName`',
+    'gọi `get_project_context` với `taskflowProjectId`',
+    'phải có `project.id` bằng `taskflowProjectId`',
+    'đã qua bước kiểm trên trong phiên này',
+    'Dự án: <taskflowProjectName> (id <taskflowProjectId>)',
+  ]) {
+    assert.ok(rules.includes(text), `thiếu: ${text}`);
+  }
+  assert.ok(readPlugin('skills/khoi-tao/SKILL.md').includes('`taskflowProjectName`'));
+  assert.match(readPlugin('skills/khoi-tao/SKILL.md'), /"taskflowProjectName": "/);
+});

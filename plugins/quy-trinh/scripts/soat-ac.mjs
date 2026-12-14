@@ -1,4 +1,4 @@
-// quy-trinh 0.1.0: chép từ plugin, đừng sửa tay trong repo dự án
+// quy-trinh 0.1.1: chép từ plugin, đừng sửa tay trong repo dự án
 // Soát AC: mỗi AC kiểm tự động trong spec phải có test mang mã CN-xx/AC-yy; mỗi YC hiệu lực của CN
 // (theo docs/wiki.md) phải có AC ghi nguồn; AC đã bỏ không còn test.
 // Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan | --ma-tran] [CN-xx …]
@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 const CONFIG_PATH = join('.claude', 'quy-trinh.json');
 
@@ -49,6 +49,7 @@ export function loadConfig(rootDir) {
   if (!Number.isInteger(config.taskflowProjectId) || config.taskflowProjectId <= 0) {
     fail('"taskflowProjectId" phải là số nguyên dương');
   }
+  if (!isNonEmptyString(config.taskflowProjectName)) fail('thiếu "taskflowProjectName"');
   if (!isNonEmptyString(config.baseBranch)) fail('thiếu "baseBranch"');
   if (!Array.isArray(config.automatedChecks) || config.automatedChecks.length === 0 || !config.automatedChecks.every(isNonEmptyString)) {
     fail('"automatedChecks" phải là mảng chuỗi, không rỗng');

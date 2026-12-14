@@ -10,6 +10,7 @@ const SCRIPT = resolve('plugins/quy-trinh/scripts/soat-ac.mjs');
 
 const CONFIG = JSON.stringify({
   taskflowProjectId: 3,
+  taskflowProjectName: 'Dự án mẫu',
   baseBranch: 'develop',
   automatedChecks: ['API'],
   testFiles: [{ glob: 'tests/**/*.test.mjs', todo: "test.todo('{name}');" }],
