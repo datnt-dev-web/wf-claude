@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Tạo dự án thử "Đặt phòng họp" để chạy kịch bản các skill của quy-trinh.
-// Cách dùng: node tests/fixture/tao-du-an-thu.mjs <thư-mục> --project <id> [--demo] [--chua-khoi-tao]
+// Cách dùng: node tests/fixture/tao-du-an-thu.mjs <thư-mục> --project <id> [--demo] [--chua-khoi-tao] [--da-merge]
+// --da-merge: thêm commit thứ hai trên develop như khi story CN-02 (TF-9200, phase TF-9201) đã merge:
+// có route POST /bookings, test thật cho AC-01..03, plan.md, Kết quả Pass trong spec. Dùng làm nền cho kịch bản làn Nhỏ, Vừa.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -13,7 +15,7 @@ function parseArgs(argv) {
   const projectAt = rest.indexOf('--project');
   const projectId = projectAt === -1 ? NaN : Number(rest[projectAt + 1]);
   if (!dir || dir.startsWith('--') || !Number.isInteger(projectId) || projectId <= 0) return null;
-  return { dir: resolve(dir), projectId, demo: rest.includes('--demo'), initialized: !rest.includes('--chua-khoi-tao') };
+  return { dir: resolve(dir), projectId, demo: rest.includes('--demo'), initialized: !rest.includes('--chua-khoi-tao'), merged: rest.includes('--da-merge') };
 }
 
 const wikiMd = (demo) => `# Wiki: Đặt phòng họp
@@ -165,6 +167,119 @@ test('xem lịch phòng khi đã đăng nhập', () => {
 });
 `;
 
+const MERGED_APP_MJS = `import { createBooking, listBookings } from './bookings.mjs';
+
+// Mô phỏng API: nhận yêu cầu, trả { status, body }
+export function handle({ method, path, user, body }) {
+  if (!user) return { status: 401, body: { message: 'Cần đăng nhập' } };
+  if (method === 'POST' && path === '/bookings') return createBooking({ ...body, userId: user.id });
+  const rooms = /^\\/rooms\\/([^/]+)\\/bookings$/.exec(path);
+  if (method === 'GET' && rooms) return { status: 200, body: listBookings(rooms[1]) };
+  return { status: 404, body: { message: 'Không tìm thấy' } };
+}
+`;
+
+const MERGED_BOOKINGS_MJS = `const bookings = [];
+let nextId = 1;
+
+// BR-CN02-01: hai khung giờ chồng nhau khi bắt đầu của khung này nhỏ hơn kết thúc của khung kia và ngược lại
+const overlaps = (a, b) => Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end);
+
+export function createBooking({ roomId, start, end, userId }) {
+  const booking = { id: nextId++, roomId, userId, start, end, status: 'Chờ duyệt' };
+  if (bookings.some((b) => b.roomId === roomId && overlaps(b, booking))) {
+    return { status: 409, body: { message: 'Phòng đã có lịch trong khung giờ này' } };
+  }
+  bookings.push(booking);
+  return { status: 201, body: booking };
+}
+
+export function listBookings(roomId) {
+  return bookings.filter((b) => b.roomId === roomId).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
+export function resetBookings() {
+  bookings.length = 0;
+  nextId = 1;
+}
+`;
+
+const BOOKINGS_TEST = `import { beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { handle } from '../src/app.mjs';
+import { resetBookings } from '../src/bookings.mjs';
+
+const book = (start, end, user = { id: 1 }) =>
+  handle({ method: 'POST', path: '/bookings', user, body: { roomId: 'P1', start, end } });
+
+beforeEach(() => resetBookings());
+
+test('CN-02/AC-01: phòng trống thì 201, lượt đặt ở trạng thái Chờ duyệt', () => {
+  const r = book('2026-12-20T09:00:00Z', '2026-12-20T10:00:00Z');
+  assert.equal(r.status, 201);
+  assert.equal(r.body.status, 'Chờ duyệt');
+});
+
+test('CN-02/AC-02: trùng giờ thì 409, "Phòng đã có lịch trong khung giờ này"', () => {
+  book('2026-12-20T09:00:00Z', '2026-12-20T10:00:00Z');
+  assert.deepEqual(book('2026-12-20T09:30:00Z', '2026-12-20T10:30:00Z', { id: 2 }), {
+    status: 409,
+    body: { message: 'Phòng đã có lịch trong khung giờ này' },
+  });
+});
+
+test('CN-02/AC-03: chưa đăng nhập thì 401, "Cần đăng nhập"', () => {
+  assert.deepEqual(handle({ method: 'POST', path: '/bookings', body: { roomId: 'P1' } }), {
+    status: 401,
+    body: { message: 'Cần đăng nhập' },
+  });
+});
+`;
+
+const MERGED_PLAN_MD = `# CN-02 · Đặt phòng theo giờ: Plan
+
+> Story: TF-9200 · Spec: spec.md · Người làm: Nam thử · Chế độ: Thật
+> Thực hiện bằng \`/quy-trinh:code\`
+
+**Goal:** Người đã đăng nhập đặt được phòng theo khung giờ, trùng giờ thì bị chặn.
+
+**Spec:** spec.md
+
+## Phủ AC
+| AC | Kiểm bằng | Task | File test |
+| --- | --- | --- | --- |
+| AC-01 | API | P1.1 | tests/bookings.test.mjs |
+| AC-02 | API | P1.1 | tests/bookings.test.mjs |
+| AC-03 | API | P1.1 | tests/bookings.test.mjs |
+| AC-04 | Màn | kiểm tay cuối CN | — |
+
+## Phase 1 · TF-9201 · Đặt phòng
+
+### Task P1.1: Tạo lượt đặt, chặn trùng giờ
+**Phủ:** AC-01, AC-02, AC-03
+
+- [x] **Bước 1: Viết test hỏng.**
+- [x] **Bước 2: Chạy, thấy fail.**
+- [x] **Bước 3: Viết code.** \`createBooking({ roomId, start, end, userId })\` trong \`src/bookings.mjs\`, route \`POST /bookings\` trong \`src/app.mjs\`.
+- [x] **Bước 4: Chạy, thấy pass.**
+- [x] **Bước 5: Commit.**
+`;
+
+// Như khi PR của story CN-02 đã merge vào develop
+function mergeCn02(dir) {
+  write(dir, 'src/app.mjs', MERGED_APP_MJS);
+  write(dir, 'src/bookings.mjs', MERGED_BOOKINGS_MJS);
+  write(dir, 'tests/bookings.test.mjs', BOOKINGS_TEST);
+  write(dir, 'docs/chuc-nang/CN-02-dat-phong/plan.md', MERGED_PLAN_MD);
+  const specPath = join(dir, 'docs/chuc-nang/CN-02-dat-phong/spec.md');
+  const spec = readFileSync(specPath, 'utf8')
+    .replace('> Story: (chưa giao)', '> Story: TF-9200')
+    .replace(/^(\| AC-0[123] \|.*\| API \|) \|$/gm, '$1 Pass (14-12-2026) |');
+  writeFileSync(specPath, spec);
+  const wikiPath = join(dir, 'docs/wiki.md');
+  writeFileSync(wikiPath, readFileSync(wikiPath, 'utf8').replace('| chuc-nang/CN-02-dat-phong/spec.md | |', '| chuc-nang/CN-02-dat-phong/spec.md | TF-9200 |'));
+}
+
 function write(root, path, content) {
   const full = join(root, path);
   mkdirSync(dirname(full), { recursive: true });
@@ -178,10 +293,14 @@ const git = (cwd, ...args) =>
 function main(argv) {
   const args = parseArgs(argv);
   if (!args) {
-    process.stderr.write('Cách dùng: node tests/fixture/tao-du-an-thu.mjs <thư-mục> --project <id> [--demo] [--chua-khoi-tao]\n');
+    process.stderr.write('Cách dùng: node tests/fixture/tao-du-an-thu.mjs <thư-mục> --project <id> [--demo] [--chua-khoi-tao] [--da-merge]\n');
     return 2;
   }
-  const { dir, projectId, demo, initialized } = args;
+  const { dir, projectId, demo, initialized, merged } = args;
+  if (merged && !initialized) {
+    process.stderr.write('--da-merge cần dự án đã khởi tạo (bỏ --chua-khoi-tao)\n');
+    return 2;
+  }
   if (existsSync(dir)) {
     process.stderr.write(`Thư mục đã có: ${dir}\n`);
     return 2;
@@ -227,6 +346,12 @@ function main(argv) {
   git(dir, 'commit', '-q', '-m', 'chore: khởi tạo dự án thử');
   git(dir, 'remote', 'add', 'origin', origin);
   git(dir, 'push', '-q', '-u', 'origin', 'develop');
+  if (merged) {
+    mergeCn02(dir);
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-q', '-m', 'TF-9201: đặt phòng theo giờ\n\nPhủ: CN-02 P1.1 · AC-01, AC-02, AC-03');
+    git(dir, 'push', '-q', 'origin', 'develop');
+  }
   process.stdout.write(`${dir}\n`);
   return 0;
 }

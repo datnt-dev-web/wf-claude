@@ -202,3 +202,29 @@ test('skill plan: đọc dòng Spec của story, phủ lên writing-plans, task 
     'docs/superpowers/',
   ]) assert.ok(skill.includes(text), text);
 });
+
+test('skill code: xếp làn trước, phủ lên executing-plans, mã TF trong commit và PR, không merge', () => {
+  const skill = readSkill('code');
+  assert.match(skill, /^argument-hint: "\[TF-<id> \| P1\.2\]"$/m);
+  for (const text of [
+    'quy-tac-chung.md` mục 7',
+    'superpowers:executing-plans',
+    'superpowers:subagent-driven-development',
+    'superpowers:systematic-debugging',
+    'superpowers:verification-before-completion',
+    'superpowers:receiving-code-review',
+    'finishing-a-development-branch',
+    'worktree',
+    'Phủ: CN-xx P1.2 · AC-',
+    'Theo: TF-<đổi>',
+    'Không (bỏ, TF-<đổi>)',
+    'soat-ac.mjs --ma-tran CN-xx',
+    'soat-ac.mjs --version',
+    'mau/pr-nho-vua.md',
+    'ten-branch.mjs',
+    'Pass (<DD-MM-YYYY>)',
+    'gh repo view',
+    'không khai trong `commands` thì bỏ qua và ghi rõ',
+    'Không bao giờ merge',
+  ]) assert.ok(skill.includes(text), text);
+});

@@ -72,3 +72,25 @@ test('thiếu --project thì thoát 2', () => {
   const dir = join(mkdtempSync(join(tmpdir(), 'qt-thu-')), 'du-an');
   assert.equal(spawnSync('node', [SCRIPT, dir]).status, 2);
 });
+
+test('--da-merge: CN-02 đã có code, test thật, plan.md trên origin/develop; soát chặt đạt', () => {
+  const dir = create('--da-merge');
+  const onDevelop = (path) => spawnSync('git', ['-C', dir, 'cat-file', '-e', `origin/develop:${path}`]).status === 0;
+  assert.ok(onDevelop('docs/chuc-nang/CN-02-dat-phong/plan.md'));
+  assert.ok(onDevelop('tests/bookings.test.mjs'));
+  const spec = readFileSync(join(dir, 'docs/chuc-nang/CN-02-dat-phong/spec.md'), 'utf8');
+  assert.match(spec, /^> Story: TF-9200 /m);
+  assert.match(spec, /\| AC-02 \|.*\| API \| Pass \(14-12-2026\) \|$/m);
+  assert.match(readFileSync(join(dir, 'docs/wiki.md'), 'utf8'), /\| CN-02 \|.*\| TF-9200 \|$/m);
+  assert.match(readFileSync(join(dir, 'docs/chuc-nang/CN-02-dat-phong/plan.md'), 'utf8'), /^## Phase 1 · TF-9201 · /m);
+
+  const soat = spawnSync('node', ['scripts/quy-trinh/soat-ac.mjs'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(soat.status, 0, soat.stdout);
+  assert.match(soat.stdout, /Soát AC: 1 CN, đạt/);
+  // node --test lồng trong node --test báo kết quả qua tiến trình cha (NODE_TEST_CONTEXT), không ra stdout
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const npmTest = spawnSync('npm', ['test'], { cwd: dir, encoding: 'utf8', shell: true, env });
+  assert.equal(npmTest.status, 0, npmTest.stdout + npmTest.stderr);
+  assert.match(npmTest.stdout, /✔ CN-02\/AC-02/);
+});

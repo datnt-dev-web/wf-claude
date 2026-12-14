@@ -16,7 +16,7 @@ Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
 | `/quy-trinh:spec CN-xx` | Lead | Spec của một chức năng: bảng AC có cột "Kiểm bằng", thiết kế kỹ thuật, phạm vi ảnh hưởng | Đã có |
 | `/quy-trinh:giao-viec CN-xx [--theo TF-<lần đổi>]` | Lead | Tạo story trên TaskFlow, ghi mã story vào wiki và spec; đổi người làm; tạo hoặc cập nhật việc theo một lần khách đổi yêu cầu | Đã có |
 | `/quy-trinh:plan TF-<story>` | Thành viên | Lập `plan.md`, tạo task con cho mỗi phase, sinh khung test theo AC | Đã có |
-| `/quy-trinh:code [TF-<id>]` | Thành viên | Viết test theo AC rồi code, commit mang mã task con, mở PR; làm cả việc lẻ không cần plan | Chưa có |
+| `/quy-trinh:code [TF-<id>]` | Thành viên | Viết test theo AC rồi code, commit mang mã task con, mở PR; làm cả việc lẻ không cần plan | Đã có |
 
 Đi kèm plugin:
 - `scripts/soat-ac.mjs`: soát mỗi AC kiểm tự động đã có test mang mã `CN-xx/AC-yy`. `khoi-tao` chép file này vào repo dự án để CI chạy trên mọi PR.
@@ -43,6 +43,8 @@ Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
 4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.1.0`.
 
 Các lệnh ở bước 3 chưa được thử trên một máy sạch.
+
+Bản `superpowers` đã chạy thử cùng plugin: 7.0.2. Khi `superpowers` lên bản lớn, người giữ plugin chạy lại các kịch bản của `plan` và `code` (mục Phát triển) trước khi báo nhóm cập nhật.
 
 ## Cập nhật
 
@@ -93,7 +95,7 @@ tests/                            node --test; tests/fixture/ dựng dự án th
 
 - Chạy test: `npm test` (Node 22 trở lên).
 - Kiểm cấu trúc: `claude plugin validate .` và `claude plugin validate ./plugins/quy-trinh`.
-- Dựng dự án thử để chạy skill thật: `node tests/fixture/tao-du-an-thu.mjs <thư mục> --project <id> [--demo] [--chua-khoi-tao]`. Dự án thử có `origin` git giả nằm cạnh nó và không đụng tới TaskFlow.
+- Dựng dự án thử để chạy skill thật: `node tests/fixture/tao-du-an-thu.mjs <thư mục> --project <id> [--demo] [--chua-khoi-tao | --da-merge]`. Dự án thử có `origin` git giả nằm cạnh nó và không đụng tới TaskFlow.
 - Chạy skill ghi TaskFlow (`giao-viec`, `plan`, `code`) với MCP `taskflow` giả, không ghi gì lên TaskFlow thật: `node tests/fixture/taskflow-gia.mjs init <state.json> --project <id>`, rồi chạy `claude -p` kèm `--mcp-config <file> --strict-mcp-config`, trong đó file cấu hình khai báo server `taskflow` là `node tests/fixture/taskflow-gia.mjs serve <state.json>`. Mọi lần gọi tool được ghi vào `calls` của file trạng thái.
 - Chạy skill từ mã nguồn: mở dự án thử bằng `claude --plugin-dir <đường dẫn tới plugins/quy-trinh>`; sửa skill xong thì gõ `/reload-plugins`.
 - Sửa skill thì viết test hoặc kịch bản chạy thật trước, thấy nó fail, rồi mới sửa.
