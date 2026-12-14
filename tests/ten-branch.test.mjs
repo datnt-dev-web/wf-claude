@@ -23,3 +23,11 @@ test('CLI in tên branch, sai tham số thì thoát 2', () => {
   assert.equal(spawnSync('node', [CLI, 'feature', 'abc', 'x']).status, 2);
   assert.equal(spawnSync('node', [CLI, 'feature', '12']).status, 2);
 });
+
+test('CLI slug: in slug của tên, dùng cho thư mục CN-xx-<slug>', () => {
+  const r = spawnSync('node', [CLI, 'slug', 'Duyệt', 'đặt phòng'], { encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, 'duyet-dat-phong\n');
+  assert.equal(spawnSync('node', [CLI, 'slug']).status, 2);
+  assert.equal(spawnSync('node', [CLI, 'slug', '—']).status, 2);
+});

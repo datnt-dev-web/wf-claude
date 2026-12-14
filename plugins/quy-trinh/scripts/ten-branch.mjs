@@ -26,10 +26,21 @@ export function branchName(prefix, taskId, title) {
   return `${base}-${slug}`.slice(0, MAX_BRANCH_LENGTH).replace(/-+$/, '');
 }
 
+const USAGE = 'Cách dùng: node ten-branch.mjs <feature|bugfix> <id> <tiêu đề…>\n           node ten-branch.mjs slug <tên…>\n';
+
 function main(argv) {
+  if (argv[0] === 'slug') {
+    const slug = slugify(argv.slice(1).join(' '));
+    if (!slug) {
+      process.stderr.write(USAGE);
+      return 2;
+    }
+    process.stdout.write(`${slug}\n`);
+    return 0;
+  }
   const [prefix, id, ...words] = argv;
   if (!PREFIXES.includes(prefix) || !/^[1-9]\d*$/.test(id ?? '') || words.length === 0) {
-    process.stderr.write('Cách dùng: node ten-branch.mjs <feature|bugfix> <id> <tiêu đề…>\n');
+    process.stderr.write(USAGE);
     return 2;
   }
   process.stdout.write(`${branchName(prefix, Number(id), words.join(' '))}\n`);
