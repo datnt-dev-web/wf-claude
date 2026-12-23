@@ -1,9 +1,13 @@
 # Kiểm mỗi PR vào nhánh gốc: lệnh của dự án, soát AC (mỗi AC kiểm tự động phải có test) và mã TF trong tiêu đề.
+# PR của story (tiêu đề "TF-<id>: CN-xx …") còn phải chốt CN: mọi AC phải kiểm đã có Kết quả Pass.
+# Chạy lại khi push vào nhánh gốc: hai PR cùng xanh vẫn có thể hỏng khi gộp chung.
 # Sinh bởi /quy-trinh:khoi-tao từ mẫu của plugin quy-trinh. Kết quả hiện ở tab Phát triển của TaskFlow.
 name: Kiểm tra PR
 
 on:
   pull_request:
+    branches: [__BASE_BRANCH__]
+  push:
     branches: [__BASE_BRANCH__]
 
 permissions:
@@ -25,7 +29,19 @@ jobs:
       - name: Soát AC
         run: node scripts/quy-trinh/soat-ac.mjs
 
+      - name: Chốt CN của PR
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" =~ ^TF-[0-9]+:[[:space:]]*(CN-[0-9]+) ]]; then
+            node scripts/quy-trinh/soat-ac.mjs --chot "${BASH_REMATCH[1]}"
+          else
+            echo "PR không phải của một CN, bỏ qua."
+          fi
+
       - name: Tiêu đề PR có mã TF
+        if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: '[[ "$PR_TITLE" =~ TF-[0-9]+ ]] || { echo "::error::Tiêu đề PR thiếu mã TF-<id>"; exit 1; }'

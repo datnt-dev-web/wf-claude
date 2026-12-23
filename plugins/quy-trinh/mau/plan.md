@@ -12,7 +12,8 @@ Interfaces, mỗi bước một việc kiểm được, tự soát), với các 
   của superpowers chỉ nhận dạng này. Ngay dưới tiêu đề là dòng `**Phủ:** AC-…` (task không phủ AC
   nào thì ghi `**Phủ:** —`).
 - Chế độ Thật: bước viết test (thay dòng todo của AC bằng test thật) đứng trước bước viết code.
-  Chế độ Demo: viết code trước, cuối phase chạy typecheck và build; test chỉ cho AC loại `Chính`, viết sau.
+  Chế độ Demo: viết code trước, test chỉ cho AC loại `Chính`, viết sau; cuối phase chạy typecheck, build,
+  các test đã có của phase và test của module khác trong vùng ảnh hưởng.
 - Giá trị mong đợi trong test lấy từ cột Then của spec, không lấy từ code.
 - Không có đoạn hỏi chọn cách thực hiện ở cuối: bước sau luôn là /quy-trinh:code.
 -->

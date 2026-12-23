@@ -91,13 +91,13 @@
 </head>
 <body>
   <div class="frame">
-    <p class="eyebrow">Quy trình · plugin quy-trinh 0.1.0</p>
+    <p class="eyebrow">Quy trình · plugin quy-trinh 0.2.0</p>
     <h1>Quy trình giao việc theo bộ skill dùng chung</h1>
     <p class="lede">Trang này dành cho cả nhóm. <b>Lead</b> viết tài liệu (wiki, spec) và giao story trên TaskFlow. <b>Thành viên</b> nhận story rồi gọi hai lệnh để Claude lập plan, viết test, code và mở PR theo cùng một khuôn. Mã <code>TF-&lt;id&gt;</code> đi từ story tới branch, commit và PR, nhờ vậy TaskFlow tự cập nhật tiến độ.</p>
     <p class="toc"><a href="#bat-dau">Bắt đầu nhanh</a> · <a href="#chon-lan">Chọn làn</a> · <a href="#cai-dat">Cài một lần</a> · <a href="#vong-lam-viec">Một vòng làm việc</a> · <a href="#quy-tac">Quy tắc</a> · <a href="#hoi-nhanh">Hỏi nhanh</a> · <a href="#doi-yeu-cau">Khách đổi yêu cầu</a> · <a href="#truy-vet">Truy vết</a> · <a href="#h1">1 · Tổng quan</a> · <a href="#h2">2 · Mã TF</a> · <a href="#h3">3 · Test tự động</a> · <a href="#h4">4 · code.md</a> · <a href="#h5">5 · Ví dụ</a> · <a href="#h6">Bảng mã</a></p>
 
     <h2 id="bat-dau">Bắt đầu nhanh: bạn gọi lệnh nào</h2>
-    <p class="note">Mọi lệnh gõ trong Claude Code, ở thư mục repo dự án. Dòng đầu mỗi kết quả in phiên bản plugin, ví dụ <code>quy-trinh 0.1.0</code>, để biết ai đang dùng bản cũ.</p>
+    <p class="note">Mọi lệnh gõ trong Claude Code, ở thư mục repo dự án. Dòng đầu mỗi kết quả in phiên bản plugin, ví dụ <code>quy-trinh 0.2.0</code>, để biết ai đang dùng bản cũ.</p>
     <div class="roles">
       <section class="card focal" aria-labelledby="the-thanh-vien">
         <h3 id="the-thanh-vien">Thành viên: 2 lệnh</h3>
@@ -118,6 +118,7 @@
           <li><span class="cmd"><code>/quy-trinh:code-md</code></span><span class="when">Bản đồ code <code>docs/code.md</code></span></li>
           <li><span class="cmd"><code>/quy-trinh:spec CN-02</code></span><span class="when">Spec và bảng case nghiệm thu (AC)</span></li>
           <li><span class="cmd"><code>/quy-trinh:giao-viec CN-02</code></span><span class="when">Tạo story trên TaskFlow, chọn người làm và deadline</span></li>
+          <li><span class="cmd"><code>/quy-trinh:nghiem-thu</code></span><span class="when">Cuối đợt: đối chiếu từng yêu cầu gốc của khách với kết quả kiểm</span></li>
         </ul>
       </section>
     </div>
@@ -193,19 +194,19 @@ Phạm vi ảnh hưởng
           <tr><td>Nhận việc</td><td>Mở story trên TaskFlow, đọc deadline</td><td>—</td><td><code>TF-202</code> ở cột cần làm, giao cho Nam</td></tr>
           <tr><td>Lập plan</td><td>Gõ <code>/quy-trinh:plan TF-202</code>; đọc tóm tắt, đồng ý tạo task con</td><td>Đọc spec và <code>code.md</code>; viết <code>plan.md</code> 2 phase; tạo <code>TF-211</code>, <code>TF-212</code>; thêm 4 dòng <code>it.todo</code>; tạo và đẩy branch <code>feature/TF-202-dat-phong-theo-gio</code></td><td><code>TF-202</code> sang đang làm, có 2 task con</td></tr>
           <tr><td>Code</td><td>Gõ <code>/quy-trinh:code</code>, theo dõi</td><td>Mỗi task: thay <code>it.todo</code> bằng test thật, chạy thấy fail, viết code cho pass, commit <code>TF-211: …</code></td><td>Commit hiện ở tab Phát triển của task</td></tr>
-          <tr><td>Hết phase 1</td><td>Đồng ý chuyển task con</td><td>Chạy lint, typecheck, test của phase; xanh thì chuyển <code>TF-211</code> sang Xong</td><td><code>TF-211</code> Xong</td></tr>
-          <tr><td>Hết CN</td><td>Đi checklist kiểm tay cùng Claude</td><td>Chạy toàn bộ test và soát AC, ghi Pass vào spec, mở PR <code>TF-202: CN-02 Đặt phòng theo giờ (TF-211, TF-212)</code></td><td>PR và kết quả CI ở tab Phát triển</td></tr>
+          <tr><td>Hết phase 1</td><td>Đồng ý chuyển task con</td><td>Chạy lint, typecheck, test của phase và của module bị ảnh hưởng; xanh thì chuyển <code>TF-211</code> sang Xong</td><td><code>TF-211</code> Xong</td></tr>
+          <tr><td>Hết CN</td><td>Đi checklist kiểm tay cùng Claude</td><td>Chạy toàn bộ test, ghi Pass vào spec cho AC đã kiểm, chốt CN bằng <code>soat-ac.mjs --chot CN-02</code>, mở PR <code>TF-202: CN-02 Đặt phòng theo giờ (TF-211, TF-212)</code></td><td>PR và kết quả CI ở tab Phát triển</td></tr>
           <tr><td>CI đỏ, lead góp ý</td><td>Gõ <code>/quy-trinh:code</code></td><td>Kiểm từng góp ý với code thật rồi sửa; mỗi lần sửa là một commit mới</td><td>CI chạy lại</td></tr>
-          <tr><td>Lead merge</td><td>—</td><td>Không bao giờ tự merge</td><td><code>TF-202</code> Xong; việc chờ nó (<code>TF-203</code>) bắt đầu được</td></tr>
+          <tr><td>Lead merge</td><td>—</td><td>Không bao giờ tự merge; CI chạy lại toàn bộ test trên <code>develop</code></td><td><code>TF-202</code> Xong; việc chờ nó (<code>TF-203</code>) bắt đầu được</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">Dự án ở chế độ <b>Demo</b> (dòng <code>&gt; Chế độ: Demo</code> ở đầu <code>docs/wiki.md</code>): chỉ AC luồng chính có test, Claude code trước rồi test sau, cuối CN chạy app đi tay luồng chính một lượt.</p>
+    <p class="note">Dự án ở chế độ <b>Demo</b> (dòng <code>&gt; Chế độ: Demo</code> ở đầu <code>docs/wiki.md</code>): chỉ AC luồng chính có test, Claude code trước rồi test sau, cuối CN chạy toàn bộ test và đi tay luồng chính trên app một lượt.</p>
 
     <h2 id="quy-tac">Quy tắc cần nhớ</h2>
     <ul class="rules">
       <li class="warn"><b>Chỉ code trên branch của story</b> (<code>feature/TF-&lt;mã&gt;-…</code>). Không đẩy thẳng vào <code>develop</code>: ở TaskFlow, đẩy vào đó là deploy lên production.</li>
-      <li class="warn"><b>Không tự merge PR.</b> Lead merge khi CI xanh và đủ AC.</li>
+      <li class="warn"><b>Không tự merge PR.</b> Lead merge khi CI xanh và mọi AC phải kiểm đã có Pass.</li>
       <li><b>Spec do lead viết.</b> Thấy sai hoặc thiếu thì báo lead sửa, rồi gọi lại <code>/quy-trinh:plan TF-&lt;mã&gt;</code> để cập nhật plan.</li>
       <li><b>Giữ nguyên tên test</b> <code>CN-xx/AC-yy: …</code> (làn Vừa, Lớn). Lệnh soát AC dựa vào tên này để biết AC nào đã có test.</li>
       <li><b>Giá trị mong đợi chép từ bảng AC</b>, không chép từ kết quả code đang chạy.</li>
@@ -215,7 +216,7 @@ Phạm vi ảnh hưởng
 
     <h2 id="hoi-nhanh">Hỏi nhanh</h2>
     <dl class="faq">
-      <div><dt>CI đỏ ở bước soát AC?</dt><dd>Đọc dòng lỗi. <code>THIẾU CN-02/AC-03 (API): chưa có test</code> là AC chưa có test; <code>CÒN TODO</code> là còn dòng <code>it.todo</code>; <code>THỪA</code> là có test mang mã AC mà spec không có; <code>ĐÃ BỎ</code> là AC đã bỏ mà còn test, gỡ test đi. <code>YC THIẾU</code>, <code>YC CŨ</code> là spec chưa khớp wiki: báo lead. Gọi <code>/quy-trinh:code</code> để làm nốt. Đạt thì lệnh in <code>Soát AC: 1 CN, đạt</code>.</dd></div>
+      <div><dt>CI đỏ ở bước soát AC?</dt><dd>Đọc dòng lỗi. <code>THIẾU CN-02/AC-03 (API): chưa có test</code> là AC chưa có test; <code>CÒN TODO</code> là còn dòng <code>it.todo</code>; <code>BỎ QUA</code> là test bị skip; <code>CHƯA PASS</code> là cột Kết quả của AC trong spec chưa có <code>Pass (ngày)</code>; <code>THỪA</code> là có test mang mã AC mà spec không có; <code>ĐÃ BỎ</code> là AC đã bỏ mà còn test, gỡ test đi. <code>YC THIẾU</code>, <code>YC CŨ</code> là spec chưa khớp wiki: báo lead. Gọi <code>/quy-trinh:code</code> để làm nốt. Đạt thì lệnh in <code>Soát AC: 1 CN, đạt</code>.</dd></div>
       <div><dt><code>/quy-trinh:plan</code> báo PR tài liệu chưa merge?</dt><dd>Spec của story chưa có trên <code>develop</code>. Nhắc lead merge PR tài liệu của đợt rồi gọi lại.</dd></div>
       <div><dt>Đổi máy hoặc đổi người giữa chừng?</dt><dd>Tiến độ nằm trong <code>plan.md</code> (các bước đã tích <code>- [x]</code>) trên branch story. Đổi người thì lead gọi lại <code>/quy-trinh:giao-viec CN-02</code>; người mới gọi <code>/quy-trinh:plan TF-202</code>, Claude lấy branch có sẵn và làm tiếp.</dd></div>
       <div><dt>Story chờ một việc khác chưa xong?</dt><dd><code>plan</code> nhắc nhưng không chặn. Hỏi lead nên chờ hay làm song song.</dd></div>
@@ -256,19 +257,20 @@ Nam      /quy-trinh:code TF-325
     <p class="note">Tình trạng CN lấy từ repo: có <code>plan.md</code> trên <code>develop</code> là đã merge. Không ghi <code>TF-320</code> vào tiêu đề PR, tên branch hay tiêu đề việc mới: merge sẽ đóng nhầm, và TaskFlow lấy tên branch gợi ý từ tiêu đề.</p>
 
     <h2 id="truy-vet">Truy vết: làm đúng và đủ</h2>
-    <p class="note">Mỗi mắt xích ghi ở một chỗ cố định, và máy kiểm được hầu hết. Lệnh soát AC chạy trên CI của mọi PR, kể cả PR tài liệu, nên một ý của khách chưa có AC, hay AC đã bỏ mà còn test, làm CI đỏ.</p>
+    <p class="note">Mỗi mắt xích ghi ở một chỗ cố định, và máy kiểm được hầu hết. Lệnh soát AC chạy trên CI của mọi PR, kể cả PR tài liệu, và khi push vào nhánh gốc, nên một ý của khách chưa có AC, hay AC đã bỏ mà còn test, làm CI đỏ.</p>
     <div class="table-wrap">
       <table class="loop-table">
         <thead><tr><th>Mắt xích</th><th>Ghi ở</th><th>Kiểm bằng máy</th></tr></thead>
         <tbody>
           <tr><td>Lời khách → YC</td><td>wiki §3 (cột Nguồn, Trạng thái), §10</td><td>— (lead duyệt PR tài liệu)</td></tr>
-          <tr><td>YC → CN</td><td>cột YC nguồn của bảng chức năng</td><td><code>wiki</code> tự rà: mọi YC hiệu lực thuộc một CN hoặc "Không làm"</td></tr>
+          <tr><td>YC → CN</td><td>cột YC nguồn của bảng chức năng</td><td><code>--nghiem-thu</code>: YC <code>chưa thuộc CN nào</code>, trừ YC ghi ở "Không làm"</td></tr>
           <tr><td>YC → AC</td><td>cột Nguồn của AC</td><td>soát AC: <code>YC THIẾU</code>, <code>YC CŨ</code></td></tr>
           <tr><td>AC → task, mã TF</td><td>dòng <code>**Phủ:**</code> trong <code>plan.md</code>, phase mang mã task con</td><td>soát AC <code>--plan</code> (khung todo)</td></tr>
-          <tr><td>AC → test</td><td>tên test <code>CN-xx/AC-yy</code></td><td>soát AC: <code>THIẾU</code>, <code>CÒN TODO</code>, <code>THỪA</code>, <code>ĐÃ BỎ</code></td></tr>
+          <tr><td>AC → test</td><td>tên test <code>CN-xx/AC-yy</code></td><td>soát AC: <code>THIẾU</code>, <code>CÒN TODO</code>, <code>BỎ QUA</code> (test bị skip), <code>THỪA</code>, <code>ĐÃ BỎ</code></td></tr>
           <tr><td>Test → giá trị Then</td><td>assertion trong test</td><td>lượt review cuối CN đối chiếu từng test với Then của AC</td></tr>
           <tr><td>Commit, PR → việc TF</td><td>message, tiêu đề PR, tên branch</td><td>webhook TaskFlow; CI kiểm tiêu đề PR có mã TF</td></tr>
-          <tr><td>Kết quả</td><td>cột Kết quả của spec</td><td><code>code</code> ghi <code>Pass (&lt;ngày&gt;)</code> cuối CN</td></tr>
+          <tr><td>Kết quả</td><td>cột Kết quả của spec</td><td>chốt CN: <code>CHƯA PASS</code> (chạy cuối CN và trên PR của CN)</td></tr>
+          <tr><td>YC, BR, Q → kết quả cả dự án</td><td>wiki và mọi spec</td><td><code>/quy-trinh:nghiem-thu</code> cuối đợt</td></tr>
         </tbody>
       </table>
     </div>
@@ -565,12 +567,12 @@ Nam      /quy-trinh:code TF-325
 
     <h2 id="h3">3 · Test tự động: từ AC tới CI</h2>
     <p class="note">AC là đơn vị kiểm. Mỗi AC có cột <b>Kiểm bằng</b> (API, Unit, Màn, E2E, Tay). <b>Khung test sinh ở bước plan:</b> skill <code>plan</code> viết sẵn một dòng <code>it.todo('CN-xx/AC-yy: …')</code> cho mỗi AC kiểm tự động, đặt vào đúng file test theo <code>code.md</code>, rồi commit cùng <code>plan.md</code>. Sang bước code, skill <code>code</code> thay từng todo bằng test thật trước khi viết code; giá trị mong đợi chép từ AC chứ không chép từ code. AC kiểm tay không có khung test mà nằm trong checklist kiểm tay của spec.</p>
-    <p class="note"><b>Lệnh soát AC</b> (<code>node scripts/quy-trinh/soat-ac.mjs</code>) đạt khi in <code>Soát AC: … đạt</code>: không AC tự động nào thiếu test, không còn todo mang mã CN, không test nào mang mã AC không có trong spec. Skill <code>code</code> chạy lệnh này trên máy trước khi mở PR; workflow <code>kiem-tra-pr.yml</code> chạy lại trên mỗi PR, nên thiếu test là thấy đỏ trước khi tới tay lead. Cả hai do <code>/quy-trinh:khoi-tao</code> chép vào repo dự án. CI chỉ báo, không khóa được nút merge, nên lead chỉ merge khi CI xanh; bước deploy chạy lại test và soát AC, đỏ thì không deploy.</p>
-    <p class="note"><b>Chế độ Demo</b> (cờ <code>Chế độ: Demo</code> ở đầu wiki, làm nhanh cho khách xem): chỉ AC loại Chính có khung test và test, test viết sau code; AC khác ghi <code>Không (Demo)</code> và được bỏ qua khi soát. Cuối mỗi CN chạy app đi tay luồng chính một lượt. Khi chuyển sang Thật, các AC đó đổi thành <code>Chờ TF-…</code> rồi được bổ sung test qua một story mới.</p>
+    <p class="note"><b>Lệnh soát AC</b> (<code>node scripts/quy-trinh/soat-ac.mjs</code>) đạt khi in <code>Soát AC: … đạt</code>: không AC tự động nào thiếu test, không còn todo mang mã CN, không AC nào chỉ có test bị skip, không test nào mang mã AC không có trong spec. Cuối CN, skill <code>code</code> chạy bản chặt hơn, <code>--chot CN-xx</code>: mọi AC phải kiểm, kể cả kiểm tay, đã có Pass. Workflow <code>kiem-tra-pr.yml</code> chạy lại trên mỗi PR và khi push vào nhánh gốc, nên thiếu test là thấy đỏ trước khi tới tay lead. Cả hai do <code>/quy-trinh:khoi-tao</code> chép vào repo dự án. CI chỉ báo, không khóa được nút merge, nên lead chỉ merge khi CI xanh; bước deploy chạy lại test và soát AC, đỏ thì không deploy.</p>
+    <p class="note"><b>Chế độ Demo</b> (cờ <code>Chế độ: Demo</code> ở đầu wiki, làm nhanh cho khách xem): chỉ AC loại Chính có khung test và test, test viết sau code; AC khác ghi <code>Không (Demo)</code> và được bỏ qua khi soát. Cuối mỗi CN chạy toàn bộ test và đi tay luồng chính trên app một lượt. Khi chuyển sang Thật, các AC đó đổi thành <code>Chờ TF-…</code> rồi được bổ sung test qua một story mới.</p>
     <div class="diagram-container">
       <svg viewBox="0 0 1280 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="auto-test-title auto-test-desc">
         <title id="auto-test-title">Test tự động: từ AC tới CI</title>
-        <desc id="auto-test-desc">AC trong spec có cột Kiểm bằng; skill plan sinh khung test it.todo cho mỗi AC tự động; skill code thay từng todo bằng test thật trước rồi mới code; cuối mỗi phase chạy lint, typecheck, test; cuối CN chạy hết test và lệnh soát AC (không thiếu AC, không còn todo); CI trên PR chạy lại, kết quả hiện ở TaskFlow; CI đỏ thì quay lại sửa, xanh thì lead review.</desc>
+        <desc id="auto-test-desc">AC trong spec có cột Kiểm bằng; skill plan sinh khung test it.todo cho mỗi AC tự động; skill code thay từng todo bằng test thật trước rồi mới code; cuối mỗi phase chạy lint, typecheck, test; cuối CN chạy hết test và chốt CN (không thiếu AC, không còn todo, mọi AC phải kiểm đã Pass); CI trên PR chạy lại, kết quả hiện ở TaskFlow; CI đỏ thì quay lại sửa, xanh thì lead review.</desc>
         <defs>
           <marker id="auto-test-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#556072"/></marker>
           <marker id="auto-test-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2348c9"/></marker>
@@ -650,7 +652,7 @@ Nam      /quy-trinh:code TF-325
         <text x="848" y="212" fill="#2348c9" font-size="8" font-family="'Geist Mono', monospace">5</text>
         <rect x="976" y="202" width="32" height="14" rx="2" fill="#e9edf3"/>
         <text x="992" y="212" fill="#1a2230" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">code</text>
-        <text x="848" y="234" fill="#1a2230" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Cuối CN: soát AC</text>
+        <text x="848" y="234" fill="#1a2230" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Cuối CN: chốt CN</text>
         <text x="848" y="252" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">chạy hết test + hồi quy</text>
         <text x="848" y="265" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">soát: còn todo? thiếu AC?</text>
         <text x="848" y="278" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">ghi Pass vào spec</text>
@@ -659,7 +661,7 @@ Nam      /quy-trinh:code TF-325
         <text x="848" y="348" fill="#5e6a7d" font-size="8" font-family="'Geist Mono', monospace">6</text>
         <text x="848" y="370" fill="#1a2230" font-size="12" font-weight="600" font-family="'Geist', sans-serif">CI chạy trên PR</text>
         <text x="848" y="388" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">lint · test · build</text>
-        <text x="848" y="401" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">soát AC: 0 todo, đủ AC</text>
+        <text x="848" y="401" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">soát AC + chốt CN: đủ Pass</text>
         <text x="848" y="414" fill="#5e6a7d" font-size="9" font-family="'Geist Mono', monospace">đỏ thì không merge</text>
         <rect x="836" y="468" width="180" height="96" rx="6" fill="#f3f5f8"/>
         <rect x="836" y="468" width="180" height="96" rx="6" fill="#ffffff" stroke="#1a2230" stroke-width="1"/>

@@ -245,3 +245,12 @@ test('quy tắc chung: kiểm đúng dự án TaskFlow trước khi đọc, ghi'
   assert.ok(readPlugin('skills/khoi-tao/SKILL.md').includes('`taskflowProjectName`'));
   assert.match(readPlugin('skills/khoi-tao/SKILL.md'), /"taskflowProjectName": "/);
 });
+
+test('skill nghiem-thu: chạy trên nhánh gốc, đối chiếu yêu cầu gốc, chỉ đọc', () => {
+  const skill = readSkill('nghiem-thu');
+  for (const text of ['origin/<baseBranch>', 'soat-ac.mjs --nghiem-thu', 'chỉ đọc và báo cáo', 'Nghi thiếu']) assert.ok(skill.includes(text), text);
+});
+
+test('cuối CN: skill code, mẫu PR và mẫu CLAUDE.md cùng dùng lệnh chốt', () => {
+  for (const text of [readSkill('code'), read('pr.md'), read('claude-md.md')]) assert.ok(text.includes('soat-ac.mjs --chot CN-xx'));
+});

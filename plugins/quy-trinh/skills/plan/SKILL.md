@@ -20,7 +20,7 @@ Một story là một CN. Người nhận story lập plan, tạo và sở hữu
 | --- | --- | --- |
 | Thứ tự bước trong task | Test trước (thấy fail), rồi code | Code trước, rồi test |
 | AC có khung test | Mọi AC có "Kiểm bằng" thuộc `automatedChecks` | Chỉ AC loại `Chính` có "Kiểm bằng" thuộc `automatedChecks` |
-| Kiểm cuối phase | `commands.lint`, `commands.typecheck` và test của phase | `commands.typecheck` và `commands.build` |
+| Kiểm cuối phase | `commands.lint`, `commands.typecheck`, test của phase, test của module khác trong vùng ảnh hưởng | `commands.typecheck`, `commands.build`, các test đã có của phase, test của module khác trong vùng ảnh hưởng |
 
 ## 1. Đọc story
 - Mã việc lấy từ `$ARGUMENTS`. Không có thì lấy từ tên branch hiện tại (`feature/TF-<id>-…`); vẫn không có thì hỏi.

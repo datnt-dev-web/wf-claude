@@ -14,7 +14,7 @@ Wiki giữ phần dùng chung cho nhiều chức năng. Chi tiết từng chức
 
 **Làm:** …
 
-**Không làm:** … (lý do)
+**Không làm:** … (YC-xx, lý do)
 
 ## 2. Vai trò
 | Hành động | <Vai trò 1> | <Vai trò 2> | … |

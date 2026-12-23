@@ -26,6 +26,7 @@ Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra
 | --- | --- | --- |
 | Lead | `/quy-trinh:wiki`, `/quy-trinh:code-md`, `/quy-trinh:spec CN-xx`, `/quy-trinh:giao-viec CN-xx` | Mỗi đợt tài liệu, trên branch tài liệu `feature/TF-<id>-tai-lieu-<dot>` |
 | Lead | `/quy-trinh:wiki <lời khách mới>`, rồi `/quy-trinh:giao-viec CN-xx --theo TF-<lần đổi>` và `/quy-trinh:spec CN-xx` | Khách đổi yêu cầu: một việc `Tài liệu · đổi yêu cầu <tóm tắt>`, lần theo tới CN, AC, test |
+| Lead | `/quy-trinh:nghiem-thu` | Cuối đợt, trước khi bàn giao: đối chiếu từng yêu cầu gốc của khách với kết quả kiểm |
 | Thành viên | `/quy-trinh:plan TF-<story>` | Nhận story mới, hoặc nhắn mã story chưa có plan |
 | Thành viên | `/quy-trinh:code` | Nói "làm tiếp", "code tiếp", hoặc nhắn mã task con `TF-<id>` |
 | Thành viên | `/quy-trinh:code TF-<việc lẻ>` | Việc lẻ làn Nhỏ hoặc Vừa (sửa lỗi, đổi nhỏ): không cần spec hay plan |
@@ -40,7 +41,9 @@ Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra
 - Làn Nhỏ: test tái hiện lỗi đặt tên theo hành vi, không mang mã AC.
 - Khách đổi yêu cầu: mã lần đổi là mã việc `Tài liệu · đổi yêu cầu …`. Commit code làm theo lần đổi (mô tả việc có dòng `Theo: TF-<lần đổi>` hay `Đổi theo TF-<lần đổi>`) thêm dòng `Theo: TF-<lần đổi>` vào thân commit. Không ghi mã đó vào tiêu đề PR hay tên branch, vì merge sẽ đóng nhầm việc đó. YC và AC không xóa, không đánh lại số.
 - Làn Vừa chạy thêm test của mọi module trong vùng ảnh hưởng. Sửa một mục của vùng dùng chung thì hỏi người làm trước.
-- Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR. Lệnh kiểm cả YC → AC theo wiki, và AC đã bỏ không còn test.
+- Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR và khi push vào nhánh gốc. Lệnh kiểm cả YC → AC theo wiki, AC đã bỏ không còn test, và test bị skip không tính là đã phủ.
+- Chốt CN: `node scripts/quy-trinh/soat-ac.mjs --chot CN-xx`. Mọi AC phải kiểm (tự động hay tay) phải có `Pass (<DD-MM-YYYY>)`. CI chạy lệnh này trên PR có tiêu đề `TF-<story>: CN-xx …`.
+- Nghiệm thu cả dự án: `node scripts/quy-trinh/soat-ac.mjs --nghiem-thu` đi từ từng YC, BR, Q của wiki tới kết quả.
 - Bảng truy vết YC → AC → task → test → kết quả: `node scripts/quy-trinh/soat-ac.mjs --ma-tran [CN-xx]`. Mô tả PR của story dán bảng này.
 
 ### Khi dùng superpowers trong dự án này

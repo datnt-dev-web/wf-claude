@@ -22,7 +22,7 @@ Các bước người dùng đi qua. Dùng mermaid nếu luồng hoặc trạng 
 ## 3. Case nghiệm thu
 Mỗi dòng là một case kiểm được. **Test chỉ được sinh từ bảng này**, tên test mang mã `CN-xx/AC-yy`. Phải có case cho: luồng chính, từng ngoại lệ, từng vai trò không được phép, và trạng thái rỗng / đang tải / lỗi. Then ghi dữ liệu cụ thể (mã HTTP, câu thông báo, con số), vì test lấy giá trị mong đợi từ đây.
 
-"Kiểm bằng" là một trong: `API` (test tích hợp backend) / `Unit` / `E2E` / `Màn` (test component, màn hình) / `Tay` / `Không (<lý do>)` / `Chờ TF-<id> (<giá trị dự kiến>)` / `Không (bỏ, TF-<lần đổi>)`. Chọn theo bảng "Test theo rủi ro" ngay dưới. "Kết quả" điền khi kiểm thử: `Pass (<ngày>)` / `Fail`.
+"Kiểm bằng" là một trong: `API` (test tích hợp backend) / `Unit` / `E2E` / `Màn` (test component, màn hình) / `Tay` / `Không (<lý do>)` / `Chờ TF-<id> (<giá trị dự kiến>)` / `Không (bỏ, TF-<lần đổi>)`. Chọn theo bảng "Test theo rủi ro" ngay dưới. "Kết quả" điền khi kiểm thử: `Pass (<DD-MM-YYYY>)` / `Fail`. Mở PR của CN thì mọi AC phải có `Pass`, trừ AC ghi `Không (…)` và AC chờ việc khác.
 
 | Mã | Loại | Given | When | Then | Nguồn | Kiểm bằng | Kết quả |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -53,7 +53,7 @@ Theo `quy-tac-chung.md` mục 5.
 - **Lộ trình** (mục 8): nền móng trước; CN không phụ thuộc nhau thì làm song song; CN bị chặn bởi Q-xx đưa vào dòng "Chờ xác nhận". Khách có buổi trình diễn hay nghiệm thu thì ghi vào cột Ghi chú của đợt cần xong trước buổi đó.
 
 ## 5. Tự rà trước khi trình lead
-- [ ] Mọi YC hiệu lực thuộc ít nhất một CN, hoặc nằm ở "Không làm" kèm lý do. YC đã thay hoặc đã bỏ không còn trong cột YC nguồn.
+- [ ] Mọi YC hiệu lực thuộc ít nhất một CN, hoặc nằm ở "Không làm" kèm mã YC và lý do. Kiểm bằng `node scripts/quy-trinh/soat-ac.mjs --nghiem-thu`: không còn dòng `chưa thuộc CN nào` (các tình trạng khác là bình thường khi chưa làm). YC đã thay hoặc đã bỏ không còn trong cột YC nguồn.
 - [ ] Mọi CN có YC nguồn; CN không có YC nguồn thì ghi lý do.
 - [ ] Mọi `[Giả định]` có Q-xx tương ứng.
 - [ ] Phụ thuộc giữa các CN không tạo vòng.
