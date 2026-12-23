@@ -20,8 +20,8 @@ Skill này gọi các skill `superpowers` ở đúng các bước ghi dưới đ
 | --- | --- | --- |
 | Làn Lớn | `superpowers:executing-plans` (kèm TDD, gỡ lỗi, review cả nhánh) | Tự làm từng task theo plan; không dùng `executing-plans`, `test-driven-development` |
 | Thứ tự trong task | Test trước, thấy fail đúng lý do, rồi code | Code trước, test luồng chính sau; giá trị mong đợi vẫn lấy từ AC |
-| Cuối phase | `commands.lint`, `commands.typecheck`, test của phase | `commands.typecheck`, `commands.build` |
-| Cuối CN | Toàn bộ test, soát AC chặt, checklist kiểm tay | Test của CN, soát AC, chạy app và đi tay luồng chính một lượt |
+| Cuối phase | `commands.lint`, `commands.typecheck`, test của phase, test của module khác mà plan ghi ở bước kiểm cuối phase | `commands.typecheck`, `commands.build`, các test đã có của phase, test của module khác mà plan ghi ở bước kiểm cuối phase |
+| Cuối CN | Review cả nhánh, toàn bộ test, checklist kiểm tay, chốt CN | Tự đối chiếu test với Then, toàn bộ test, chạy app và đi tay luồng chính một lượt, chốt CN |
 
 Lệnh nào `.claude/quy-trinh.json` không khai trong `commands` thì bỏ qua và ghi rõ trong báo cáo; Demo không có cả `typecheck` lẫn `build` thì chạy `commands.lint` và `commands.test`.
 
@@ -59,18 +59,20 @@ Chạy plan bằng `superpowers:executing-plans`. Người làm nói muốn mỗ
 - Mỗi task: thay dòng todo của các AC trong task bằng test thật, giá trị mong đợi lấy từ Then của AC; chạy, thấy fail đúng lý do; viết code; chạy lại cho pass.
 - Commit theo quy tắc mã: dòng đầu `TF-<task con>: <tóm tắt>`, thân có dòng `Phủ: CN-xx P1.2 · AC-…`. Đánh dấu các bước `- [x]` trong `plan.md` và commit cùng: người nhận lại story trên máy khác chỉ thấy tiến độ qua `plan.md`.
 - Hết mỗi phase thì dừng (ghi TaskFlow là một lý do được dừng của `executing-plans`): chạy kiểm cuối phase theo bảng Chế độ. Xanh thì hỏi người làm, rồi `update_task` chuyển task con của phase sang cột đầu tiên thuộc nhóm `done` trong `statuses` của `get_project_context`. Sửa theo review sau đó không kéo task con về lại.
-- Lượt review cả nhánh của `executing-plans` vẫn chạy, ở bước 3.4, trước soát AC chặt. Lượt review đối chiếu từng test mang mã AC với Then của AC đó: mã HTTP, câu thông báo, con số phải đúng như spec.
+- Lượt review cả nhánh của `executing-plans` vẫn chạy, ở bước 3.4, trước khi chốt CN. Lượt review đối chiếu từng test mang mã AC với Then của AC đó: mã HTTP, câu thông báo, con số phải đúng như spec.
 - Không dùng `finishing-a-development-branch`: xong thì sang bước 3.5.
 
 ### 3.3 Chế độ Demo
 Tự làm từng task theo thứ tự trong plan, không gọi `executing-plans` và `test-driven-development`. Code trước, rồi test cho AC loại `Chính`. Lệnh cho kết quả lạ thì dùng `superpowers:systematic-debugging`; trước khi báo phase xong thì dùng `superpowers:verification-before-completion`. Commit, đánh dấu plan và chuyển task con như chế độ Thật.
 
 ### 3.4 Cuối CN
-- Chế độ Thật: lượt review cả nhánh. Lỗi nặng thì sửa xong mới đi tiếp.
+- **Đúng.** Chế độ Thật: lượt review cả nhánh. Chế độ Demo: tự đối chiếu từng test mang mã AC với Then của AC đó (mã HTTP, câu thông báo, con số). Lỗi nặng thì sửa xong mới đi tiếp.
+- **Đủ, không thừa.** Đọc `git diff origin/<baseBranch>...HEAD`: mỗi hành vi mới trong code phải về được một AC. Hành vi không thuộc AC nào thì nêu cho người làm chọn: gỡ ra, hoặc nhờ lead thêm AC. Có `commands.coverage` thì chạy, và chỉ xem các dòng, nhánh vừa thêm mà chưa test nào chạy qua: thuộc một AC tự động thì bổ sung test cho AC đó; còn lại thì liệt kê trong PR.
 - AC còn ghi `Chờ TF-<story hoặc một task con của nó> (X)` mà đã có test: đổi "Kiểm bằng" thành `X`.
-- Toàn bộ test (chế độ Demo: test của CN), rồi `node scripts/quy-trinh/soat-ac.mjs CN-xx` ở chế độ chặt: còn todo là lỗi; còn dòng `CHỜ` nhắc mã story hoặc task con của nó thì chưa xong.
+- Toàn bộ test (`commands.test`), cả hai chế độ: đây là lượt hồi quy trước khi mở PR.
 - Đi qua checklist kiểm tay của spec cùng người làm (chế độ Demo: chạy app, đi tay luồng chính trên giao diện).
-- Ghi `Pass (<DD-MM-YYYY>)` vào cột Kết quả của spec cho từng AC đã kiểm (tự động hay tay).
+- Ghi `Pass (<DD-MM-YYYY>)` vào cột Kết quả của spec cho từng AC đã kiểm (tự động hay tay). AC tự động: chỉ ghi khi test của nó vừa pass. AC kiểm tay: chỉ ghi khi người làm xác nhận đã đi đủ các bước và thấy đúng Then. Kiểm không đạt thì ghi `Fail`, sửa code rồi kiểm lại.
+- **Chốt CN:** `node scripts/quy-trinh/soat-ac.mjs --chot CN-xx` phải thoát 0. `CÒN TODO`, `BỎ QUA` (test bị skip, hoặc bị `.only` của test khác loại ra) và `CHƯA PASS` đều là lỗi: làm nốt phần kiểm, không ghi Pass cho qua. Kết quả còn dòng `CHỜ` nhắc mã story hoặc task con của nó thì chưa xong. Dòng `KHÔNG KIỂM` thì chép vào PR để lead biết. CI chạy lại lệnh này trên PR của CN.
 - Thêm module mới thì sửa `docs/code.md`. Commit các thay đổi này với mã task con của phase cuối.
 
 ### 3.5 Mở PR
@@ -90,7 +92,7 @@ Tự làm từng task theo thứ tự trong plan, không gọi `executing-plans`
    - Vừa: test mang mã AC (`CN-xx/AC-yy: …`), thấy fail trước khi sửa. AC chưa có thì thêm vào bảng của spec trước (đánh tiếp số, "Kiểm bằng" là giá trị thật, không dùng `Chờ`) và một dòng ở mục 9 `- <DD-MM-YYYY> · TF-<id>: thêm AC-yy`.
    - Việc theo lần đổi: AC `Chờ TF-<id này> (X)` đổi "Kiểm bằng" thành X và có test thấy fail trước; test cũ của AC sửa thì sửa theo Then mới; AC `Chờ TF-<id này> (bỏ)` thì gỡ test mang mã đó rồi ghi `Không (bỏ, TF-<đổi>)`.
 4. Chế độ Demo: chỉ viết test khi việc chạm một AC loại `Chính`; còn lại chạy app và đi tay đúng luồng bị lỗi. Code trước, test sau.
-5. Chạy `commands` (lint, typecheck, test). Làn Vừa chạy thêm "test sẽ chạy" của khối phạm vi, và `node scripts/quy-trinh/soat-ac.mjs CN-xx` chặt khi chạm AC. Sửa một mục của "Vùng dùng chung" thì hỏi người làm trước khi sửa. Trước khi báo xong: `superpowers:verification-before-completion`.
+5. Chạy `commands` (lint, typecheck, test). Làn Vừa chạy thêm "test sẽ chạy" của khối phạm vi, và `node scripts/quy-trinh/soat-ac.mjs CN-xx` chặt khi chạm AC; các AC vừa thêm, sửa đã kiểm đạt thì ghi `Pass (<DD-MM-YYYY>)` vào cột Kết quả. Sửa một mục của "Vùng dùng chung" thì hỏi người làm trước khi sửa. Trước khi báo xong: `superpowers:verification-before-completion`.
 6. Commit `TF-<id>: <tóm tắt>`; làn Vừa thêm dòng `Phủ: CN-xx · AC-yy` vào thân. Thêm module mới thì sửa `docs/code.md`.
 7. Mở PR (bước 3.5 về `gh repo view`, push, không merge): tiêu đề `TF-<id>: <tóm tắt>`, thân theo `${CLAUDE_PLUGIN_ROOT}/mau/pr-nho-vua.md`. Làn Vừa có chạm AC thì thêm mục Truy vết, kết quả của `soat-ac.mjs --ma-tran CN-xx`.
 

@@ -6,7 +6,7 @@ Sơ đồ quy trình và hướng dẫn nhanh cho thành viên: https://datnt-de
 
 ## Trạng thái
 
-Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
+Bản mới nhất: `0.2.0` (23-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
 
 | Lệnh | Ai gọi | Làm gì | Trạng thái |
 | --- | --- | --- | --- |
@@ -17,13 +17,27 @@ Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
 | `/quy-trinh:giao-viec CN-xx [--theo TF-<lần đổi>]` | Lead | Tạo story trên TaskFlow, ghi mã story vào wiki và spec; đổi người làm; tạo hoặc cập nhật việc theo một lần khách đổi yêu cầu | Đã có |
 | `/quy-trinh:plan TF-<story>` | Thành viên | Lập `plan.md`, tạo task con cho mỗi phase, sinh khung test theo AC | Đã có |
 | `/quy-trinh:code [TF-<id>]` | Thành viên | Viết test theo AC rồi code, commit mang mã task con, mở PR; làm cả việc lẻ không cần plan | Đã có |
+| `/quy-trinh:nghiem-thu` | Lead, cuối đợt | Chạy lại toàn bộ test trên nhánh gốc, đối chiếu từng YC, BR, Q của wiki xem đã đủ và đã đạt chưa | Đã có |
+
+**Vai của từng lệnh:** `wiki` là phân tích nghiệp vụ (BA). `spec` là case nghiệm thu (BA) và thiết kế kỹ thuật (tech lead). `giao-viec` là quản lý việc (PM). `plan` và `code` là của người lập trình. `nghiem-thu` là kiểm cuối (QA).
+
+## Đúng và đủ theo yêu cầu gốc
+
+| Chốt | Khi nào | Kiểm gì |
+| --- | --- | --- |
+| Soát AC | Mọi PR, và mỗi lần push vào nhánh gốc | Mỗi YC của CN có AC; mỗi AC tự động có test chạy thật (todo, skip, bị `.only` loại ra đều không tính) |
+| Test hồi quy | Cuối phase: phase và module bị ảnh hưởng. Cuối CN, mọi PR, push vào nhánh gốc: toàn bộ | Code mới không làm hỏng chỗ cũ |
+| Chốt CN (`soat-ac.mjs --chot CN-xx`) | Trước khi mở PR của CN; CI chạy lại trên PR đó | Mọi AC, kể cả kiểm tay, đã có `Pass` |
+| Nghiệm thu (`soat-ac.mjs --nghiem-thu`) | Cuối đợt, trước khi bàn giao | Mọi YC, BR trong wiki đã đạt; mọi câu hỏi đã được khách trả lời |
+
+Máy kiểm được mã và kết quả, không hiểu nội dung. Ba chỗ vẫn cần người đọc: lead duyệt AC có đúng ý khách, review đối chiếu test với Then, và người làm xác nhận phần kiểm tay.
 
 Đi kèm plugin:
-- `scripts/soat-ac.mjs`: soát mỗi AC kiểm tự động đã có test mang mã `CN-xx/AC-yy`. `khoi-tao` chép file này vào repo dự án để CI chạy trên mọi PR.
-- `ci/kiem-tra-pr.yml`: workflow CI mẫu. `khoi-tao` điền các lệnh của dự án (cài, lint, test) vào; sau đó là soát AC và kiểm tiêu đề PR có mã TF.
+- `scripts/soat-ac.mjs`: soát mỗi AC kiểm tự động đã có test mang mã `CN-xx/AC-yy`, chốt CN, nghiệm thu cả dự án. `khoi-tao` chép file này vào repo dự án để CI chạy trên mọi PR.
+- `ci/kiem-tra-pr.yml`: workflow CI mẫu. `khoi-tao` điền các lệnh của dự án (cài, lint, test) vào; sau đó là soát AC, chốt CN và kiểm tiêu đề PR có mã TF.
 - Hook kiểm tên branch: chặn Claude Code tạo branch thiếu mã `TF-<id>`, vì webhook của TaskFlow chỉ gắn branch, commit, PR vào việc qua mã này.
 
-Đã thiết kế, chưa làm (dự kiến 0.2.0): chuyển một CN đã làm ở chế độ Demo sang Thật bằng một story "Bổ sung test". Hiện lead tạo story đó bằng tay trên TaskFlow, và thành viên thêm phase mới vào `plan.md` có sẵn.
+Đã thiết kế, chưa làm: chuyển một CN đã làm ở chế độ Demo sang Thật bằng một story "Bổ sung test". Hiện lead tạo story đó bằng tay trên TaskFlow, và thành viên thêm phase mới vào `plan.md` có sẵn.
 
 ## Cài cho thành viên
 
@@ -40,7 +54,7 @@ Bản `0.1.0`, đang xây, chưa phát hành (chưa gắn tag).
    claude plugin install quy-trinh@quy-trinh-claude --scope project
    ```
    Lệnh đầu cần vì `superpowers` nằm ở marketplace chính thức, và marketplace này không tự có khi cài bằng lệnh.
-4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.1.0`.
+4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.0`.
 
 Các lệnh ở bước 3 đã thử ngày 15-12-2026 trên cấu hình Claude Code trống (`CLAUDE_CONFIG_DIR` mới): `quy-trinh` 0.1.0 cài kèm `superpowers` 7.0.2.
 
@@ -62,6 +76,7 @@ claude plugin update quy-trinh@quy-trinh-claude
 3. `/quy-trinh:code-md`: khi repo đã có code.
 4. `/quy-trinh:spec CN-xx`: cho các chức năng của đợt đầu.
 5. Nói "xong đợt" để skill đẩy branch và mở PR tài liệu, rồi review và merge.
+6. `/quy-trinh:nghiem-thu`: khi các CN của đợt đã merge, trước khi bàn giao.
 
 ## Chọn làn trước khi làm
 

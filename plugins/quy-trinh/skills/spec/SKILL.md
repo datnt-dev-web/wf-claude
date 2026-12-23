@@ -37,7 +37,7 @@ Sau đó làm theo các bước dưới đây, lần lượt cho từng CN trong
 ## 2. Bảng case nghiệm thu (mục 3)
 - Mỗi AC có cột Nguồn: YC-xx, BR-xx, "Wiki mục Vai trò", Q-xx, hoặc `[Suy luận]`. YC ghi ở Nguồn phải đang hiệu lực; mỗi YC hiệu lực trong cột YC nguồn của CN có ít nhất một AC ghi nó.
 - Then ghi giá trị cụ thể kiểm được: mã HTTP, câu thông báo nguyên văn, con số, trạng thái. Test lấy giá trị mong đợi từ đây.
-- "Kiểm bằng" theo bảng ở mục Chế độ. Một giá trị kiểm tự động phải nằm trong `automatedChecks` của `.claude/quy-trinh.json`. Repo chưa có công cụ test cho loại đó thì ghi `Tay`, kèm bước kiểm tay ngay dưới bảng, và nêu ra khi trình lead.
+- "Kiểm bằng" theo bảng ở mục Chế độ. Một giá trị kiểm tự động phải nằm trong `automatedChecks` của `.claude/quy-trinh.json`. Repo chưa có công cụ test cho loại đó thì ghi `Tay`, kèm bước kiểm tay ngay dưới bảng, và nêu ra khi trình lead. Cuối CN mọi AC đều phải có `Pass`, trừ AC ghi `Không (<lý do>)`: chỉ dùng `Không` khi lead chấp nhận AC đó không ai kiểm.
 - Mã AC đánh từ `AC-01`, liên tục.
 
 ## 3. Quyết định thiết kế còn để mở

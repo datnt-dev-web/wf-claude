@@ -19,12 +19,15 @@ CN-xx · <Tên chức năng> · story TF-<id>
 ## Kiểm tay
 - AC-xx: <các bước đã làm, kết quả> (chế độ Demo: một lượt đi tay luồng chính trên giao diện)
 
+## Chưa kiểm
+<Các dòng `KHÔNG KIỂM` và `CHỜ` của lệnh chốt CN; code mới chưa có test (khi có `commands.coverage`). Không có thì ghi "Không".>
+
 ## Lệnh đã chạy
 | Lệnh | Kết quả |
 | --- | --- |
 | `<lint>` | xanh |
 | `<test>` | <số test> pass |
-| `node scripts/quy-trinh/soat-ac.mjs CN-xx` | Soát AC: 1 CN, đạt |
+| `node scripts/quy-trinh/soat-ac.mjs --chot CN-xx` | Soát AC: 1 CN, đạt |
 
 ## `docs/code.md`
 Có đổi / Không đổi (<module mới nếu có>)

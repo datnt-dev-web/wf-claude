@@ -38,7 +38,7 @@ Sửa một thứ ở đây thì nhiều module bị ảnh hưởng: việc ch�
 | Cài | … |
 | Chạy | … |
 | Test | … |
-| Soát AC | `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]` |
+| Soát AC | `node scripts/quy-trinh/soat-ac.mjs [--plan \| --chot] [CN-xx]` |
 
 ## 7. Ghi chú của lead
 <!-- tay -->

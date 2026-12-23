@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (23-12-2026)
+
+"Đạt" giờ nghĩa là đúng và đủ theo yêu cầu gốc, không chỉ là có test mang mã AC.
+
+- `soat-ac.mjs`: test bị skip (`.skip`, `xit`, `.fixme`, `{ skip: … }`, nằm trong `describe.skip`) hoặc bị `.only` của test khác loại ra thì không tính là đã phủ, báo `BỎ QUA`.
+- `soat-ac.mjs --chot CN-xx`: soát cuối CN, mọi AC phải kiểm (tự động hay tay) phải có `Pass (<DD-MM-YYYY>)`; AC ghi `Không (…)` được liệt kê ở `KHÔNG KIỂM`.
+- `soat-ac.mjs --nghiem-thu` và skill `/quy-trinh:nghiem-thu`: đối chiếu cả dự án từ từng YC, BR, Q của wiki tới kết quả; AC không có nguồn YC, BR cũng được liệt kê.
+- CI mẫu: chạy cả khi push vào nhánh gốc; PR của story phải qua chốt CN.
+- `code`: cuối CN chạy toàn bộ test ở cả hai chế độ, soát hành vi mới không thuộc AC nào, và dùng `commands.coverage` (tùy chọn) để tìm code mới chưa có test. Demo chạy cả test hồi quy cuối phase.
+- Dự án đã khởi tạo bằng bản cũ: chép lại `scripts/quy-trinh/soat-ac.mjs`, sinh lại `.github/workflows/kiem-tra-pr.yml` và thay mục quy trình trong `CLAUDE.md` theo mẫu mới (gọi lại `/quy-trinh:khoi-tao`). PR đang mở của một CN sẽ đỏ nếu cột Kết quả chưa điền đủ.
+
 ## 0.1.1 (15-12-2026)
 
 - Chống ghi nhầm dự án TaskFlow: `.claude/quy-trinh.json` thêm khóa bắt buộc `taskflowProjectName`. Trước lần đọc hay ghi đầu tiên, skill so tên dự án MCP trả về với tên này (MCP trỏ nhầm máy chủ hay tài khoản thì dừng). Mỗi task đọc bằng `get_task` phải thuộc đúng dự án, khác thì dừng. Bảng duyệt trước khi ghi có dòng `Dự án: …`.
