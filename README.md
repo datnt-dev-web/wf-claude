@@ -6,7 +6,7 @@ Sơ đồ quy trình và hướng dẫn nhanh cho thành viên: https://datnt-de
 
 ## Trạng thái
 
-Bản mới nhất: `0.2.1` (27-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
+Bản mới nhất: `0.2.2` (27-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
 
 | Lệnh | Ai gọi | Làm gì | Trạng thái |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ Máy kiểm được mã và kết quả, không hiểu nội dung. Ba chỗ v�
    claude plugin install quy-trinh@quy-trinh-claude --scope project
    ```
    Lệnh đầu cần vì `superpowers` nằm ở marketplace chính thức, và marketplace này không tự có khi cài bằng lệnh.
-4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.1`.
+4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.2`.
 
 Các lệnh ở bước 3 đã thử ngày 15-12-2026 trên cấu hình Claude Code trống (`CLAUDE_CONFIG_DIR` mới): `quy-trinh` 0.1.0 cài kèm `superpowers` 7.0.2.
 

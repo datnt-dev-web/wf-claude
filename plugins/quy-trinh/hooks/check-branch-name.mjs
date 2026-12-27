@@ -11,11 +11,113 @@ const GLOBAL_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--na
 // `git branch` với các cờ này là xem/xóa/cấu hình, không tạo tên mới
 const BRANCH_NON_CREATE = /^(-d|-D|--delete|-l|--list|-a|--all|-r|--remotes|-v|-vv|--verbose|--show-current|--contains|--no-contains|--merged|--no-merged|--points-at|-u|--set-upstream-to|--unset-upstream|--edit-description|--format|--sort)(=|$)/;
 
-/** Tách lệnh thành các đoạn (&&, ||, ;, |, xuống dòng) rồi thành token, giữ chuỗi trong nháy */
-function segments(command) {
+const SHELL = /^(?:.*[\\/])?(?:ba|z|da)?sh(?:\.exe)?$/;
+const HEREDOC = /^<<(-?)\s*(['"]?)([A-Za-z_]\w*)\2/;
+const HERE_STRING = /^@(['"])\r?\n[\s\S]*?\n\1@/;
+
+/** Vị trí ngay sau thân heredoc bắt đầu ở `from`; -1 khi không có dòng kết thúc (không phải heredoc) */
+function heredocEnd(command, from, { delimiter, stripTabs }) {
+  for (let start = from; start < command.length; ) {
+    const newline = command.indexOf('\n', start);
+    const end = newline < 0 ? command.length : newline;
+    const line = command.slice(start, end).replace(/\r$/, '');
+    if ((stripTabs ? line.replace(/^\t+/, '') : line) === delimiter) return end;
+    start = end + 1;
+  }
+  return -1;
+}
+
+/**
+ * Tách lệnh thành các đoạn (&&, ||, ;, |, xuống dòng) rồi thành token. Chữ trong nháy, chú thích, thân heredoc
+ * và here-string là nội dung, không phải lệnh; riêng heredoc đưa vào shell (`bash <<EOF`) thì thân là lệnh.
+ * Trả về null khi có nháy không đóng.
+ */
+function parse(command, powershell) {
+  const escape = powershell ? '`' : '\\';
+  // Trong nháy kép, bash chỉ coi \ là dấu thoát trước các ký tự này; nhờ vậy "C:\Users" giữ nguyên
+  const escapable = powershell ? /[\s\S]/ : /[$`"\\\n]/;
+  const parts = [[]];
+  let token = null;
+  let quote = '';
+  let lineStart = 0; // đoạn đầu tiên của dòng đang đọc
+  let heredoc = null;
+  const endToken = () => {
+    if (token !== null) parts.at(-1).push(token);
+    token = null;
+  };
+  const endPart = () => {
+    endToken();
+    parts.push([]);
+  };
+
+  for (let i = 0; i < command.length; i += 1) {
+    const char = command[i];
+    const rest = () => command.slice(i);
+    if (char === '\n' && heredoc) {
+      const end = heredocEnd(command, i + 1, heredoc);
+      heredoc = null;
+      if (!quote) endToken();
+      if (end >= 0 && !parts.slice(lineStart).some((part) => SHELL.test(part[0] ?? ''))) {
+        i = end - 1;
+        continue;
+      }
+    }
+    if (quote !== "'" && !powershell && char === '<') {
+      const match = command[i - 1] !== '<' && HEREDOC.exec(rest());
+      if (match) heredoc = { delimiter: match[3], stripTabs: match[1] === '-' };
+      if (match && !quote) {
+        endToken();
+        i += match[0].length - 1;
+        continue;
+      }
+    }
+    if (quote) {
+      if (char === quote) quote = '';
+      else if (quote === '"' && char === escape && escapable.test(command[i + 1] ?? '')) token += command[(i += 1)];
+      else token += char;
+      continue;
+    }
+    const hereString = powershell && char === '@' && HERE_STRING.exec(rest());
+    if (hereString) {
+      token = hereString[0];
+      i += hereString[0].length - 1;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+      token ??= '';
+    } else if (char === escape && /^.(\r?\n)/.test(rest())) {
+      i += command[i + 1] === '\r' ? 2 : 1;
+    } else if (char === escape && /["'`#]/.test(command[i + 1] ?? '')) {
+      token = (token ?? '') + command[(i += 1)];
+    } else if (char === '#' && token === null) {
+      const newline = command.indexOf('\n', i);
+      i = (newline < 0 ? command.length : newline) - 1;
+    } else if (char === '\n' || char === ';' || char === '|' || rest().startsWith('&&')) {
+      if (char === '&') i += 1;
+      endPart();
+      if (char === '\n') lineStart = parts.length - 1;
+    } else if (/\s/.test(char)) {
+      endToken();
+    } else {
+      token = (token ?? '') + char;
+    }
+  }
+  endToken();
+  return quote ? null : parts;
+}
+
+/** Cách tách thô, không hiểu nháy và heredoc: thà chặn thừa còn hơn bỏ sót khi `parse` không đọc được lệnh */
+function roughParse(command) {
   return command
     .split(/&&|\|\||[;|\n]/)
     .map((part) => [...part.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]));
+}
+
+function segments(command, powershell) {
+  return (parse(command, powershell) ?? roughParse(command)).flatMap((tokens) => {
+    // `bash -c "<lệnh>"`: chuỗi trong nháy cũng là lệnh
+    const at = SHELL.test(tokens[0] ?? '') ? tokens.findIndex((t) => /^-\w*c$/.test(t)) : -1;
+    return at > 0 && tokens[at + 1] ? segments(tokens[at + 1], false) : [tokens];
+  });
 }
 
 const positionals = (args) => args.filter((a) => !a.startsWith('-'));
@@ -70,7 +172,7 @@ const command = input?.tool_input?.command;
 if (typeof command !== 'string') process.exit(0);
 
 let cwd = input.cwd ?? process.cwd();
-for (const tokens of segments(command)) {
+for (const tokens of segments(command, input.tool_name === 'PowerShell')) {
   if (tokens[0] === 'cd' && tokens[1]) cwd = toPath(cwd, tokens[1]);
   const created = createdBranch(tokens);
   if (created && !TASK_KEY.test(created.name) && usesQuyTrinh(toPath(cwd, created.dir))) {

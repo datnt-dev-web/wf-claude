@@ -53,6 +53,51 @@ test('phạm vi: đường dẫn kiểu Git Bash (/c/…) trên Windows', { skip
   assert.equal(runHook({ tool_input: { command: `cd ${posix} && git switch -c feat/x` } }, other).status, 2);
 });
 
+// Chữ "git switch -c" nằm trong nội dung (file, message, chú thích) không phải là lệnh tạo branch
+const NEW = 'git switch -c feat/x';
+const TEXT_ONLY = [
+  ['heredoc ghi file', `cat > a.md <<'EOF'\nChạy:\n${NEW}\nEOF`],
+  ['heredoc không nháy, có thụt tab', `cat > a.md <<-EOF\n\t${NEW}\n\tEOF`],
+  ['heredoc cho python', `python - <<'PY'\nx = '''\n${NEW}\n'''\nPY`],
+  ['message nhiều dòng qua heredoc', `git commit -m "$(cat <<'EOF'\nfix: bỏ "nháy"\n\n${NEW}\nEOF\n)"`],
+  ['chuỗi nháy kép có dấu ngăn lệnh', `echo "a; ${NEW}" > a.md`],
+  ['chuỗi nháy kép có nháy thoát', `echo "a \\"b\\"; ${NEW}"`],
+  ['chuỗi nháy đơn nhiều dòng', `printf 'a\n${NEW}\n' > a.md`],
+  ['chú thích', `# rồi ${NEW}\nls`],
+];
+for (const [label, command] of TEXT_ONLY) {
+  test(`chỉ là nội dung: ${label} → cho qua`, () => {
+    const r = runHook({ tool_name: 'Bash', tool_input: { command } });
+    assert.equal(r.status, 0, r.stderr);
+  });
+}
+
+const STILL_BLOCKED = [
+  ['lệnh thật sau heredoc', `cat > a.md <<'EOF'\nnội dung\nEOF\n${NEW}`],
+  ['heredoc đưa vào bash', `bash <<'EOF'\n${NEW}\nEOF`],
+  ['heredoc nối ống vào bash', `cat <<'EOF' | bash\n${NEW}\nEOF`],
+  ['bash -c', `bash -lc "ls && ${NEW}"`],
+  ['chú thích có dấu nháy lẻ phía trước', `# don't\n${NEW}`],
+  ['chuỗi có dấu << nhưng không phải heredoc', `echo "1 << n"\n${NEW}`],
+  ['tên branch trong nháy', 'git switch -c "feat/x"'],
+  ['nối dòng bằng gạch chéo ngược', 'git switch \\\n  -c feat/x'],
+  ['nháy không đóng: không đọc chắc được thì vẫn kiểm', `echo 'a\n${NEW}`],
+];
+for (const [label, command] of STILL_BLOCKED) {
+  test(`vẫn chặn: ${label}`, () => {
+    assert.equal(runHook({ tool_name: 'Bash', tool_input: { command } }).status, 2);
+  });
+}
+
+test('PowerShell: here-string là nội dung; dấu \\ cuối đường dẫn không thoát nháy', () => {
+  const ps = (command) => runHook({ tool_name: 'PowerShell', tool_input: { command } }).status;
+  assert.equal(ps(`@'\nit's ${NEW}\n${NEW}\n'@ | Out-File a.md`), 0);
+  assert.equal(ps(`git commit -m @'\nfix\n\n${NEW}\n'@`), 0);
+  assert.equal(ps(`Set-Content a.md "x; ${NEW}"`), 0);
+  assert.equal(ps(`@'\nabc\n'@ | Out-File a.md\n${NEW}`), 2);
+  assert.equal(ps(`ls "C:\\tmp\\"; ${NEW}`), 2);
+});
+
 test('không có lệnh thì cho qua', () => {
   assert.equal(runHook({ tool_input: {} }).status, 0);
 });

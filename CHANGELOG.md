@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (27-12-2026)
+
+- Hook tên branch: chữ `git switch -c …` nằm trong nội dung (heredoc, here-string, chuỗi trong nháy, chú thích) không còn bị coi là lệnh tạo branch. Trước đó ghi một file hướng dẫn hay một message có chữ này bằng lệnh shell thì bị chặn nhầm.
+
 ## 0.2.1 (27-12-2026)
 
 - `spec`: thêm bước soát chất lượng bảng AC trước khi trình lead (ý trong lời khách, đầu vào sai, biên, quyền, trạng thái, Then đo được, mâu thuẫn). Chỗ khách phải chọn thì thành Q-xx, không tự chốt.
