@@ -42,7 +42,7 @@ Việc vượt dấu hiệu của làn đang làm (lúc đầu, hoặc phình ra
 - Khách đổi yêu cầu: mã lần đổi là mã việc `Tài liệu · đổi yêu cầu …`. Commit code làm theo lần đổi (mô tả việc có dòng `Theo: TF-<lần đổi>` hay `Đổi theo TF-<lần đổi>`) thêm dòng `Theo: TF-<lần đổi>` vào thân commit. Không ghi mã đó vào tiêu đề PR hay tên branch, vì merge sẽ đóng nhầm việc đó. YC và AC không xóa, không đánh lại số.
 - Làn Vừa chạy thêm test của mọi module trong vùng ảnh hưởng. Sửa một mục của vùng dùng chung thì hỏi người làm trước.
 - Soát AC: `node scripts/quy-trinh/soat-ac.mjs [--plan] [CN-xx]`. CI chạy lệnh này trên mọi PR và khi push vào nhánh gốc. Lệnh kiểm cả YC → AC theo wiki, AC đã bỏ không còn test, và test bị skip không tính là đã phủ.
-- Chốt CN: `node scripts/quy-trinh/soat-ac.mjs --chot CN-xx`. Mọi AC phải kiểm (tự động hay tay) phải có `Pass (<DD-MM-YYYY>)`. CI chạy lệnh này trên PR có tiêu đề `TF-<story>: CN-xx …`.
+- Chốt CN: `node scripts/quy-trinh/soat-ac.mjs --chot CN-xx`. Mọi AC phải kiểm (tự động hay tay) phải có `Pass (<DD-MM-YYYY>)`. CI chạy lệnh này trên PR có tiêu đề `TF-<story>: CN-xx …`, và trên PR sửa `spec.md` của CN đã có `plan.md` (làn Vừa).
 - Nghiệm thu cả dự án: `node scripts/quy-trinh/soat-ac.mjs --nghiem-thu` đi từ từng YC, BR, Q của wiki tới kết quả.
 - Bảng truy vết YC → AC → task → test → kết quả: `node scripts/quy-trinh/soat-ac.mjs --ma-tran [CN-xx]`. Mô tả PR của story dán bảng này.
 

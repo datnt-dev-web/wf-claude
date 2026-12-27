@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 (27-12-2026)
+
+- `spec`: thêm bước soát chất lượng bảng AC trước khi trình lead (ý trong lời khách, đầu vào sai, biên, quyền, trạng thái, Then đo được, mâu thuẫn). Chỗ khách phải chọn thì thành Q-xx, không tự chốt.
+- Hook tên branch chỉ kiểm ở repo đã khởi tạo quy trình (có `.claude/quy-trinh.json`). Trước đó, cài plugin mức người dùng thì mọi repo trên máy đều bị chặn tạo branch thiếu mã TF.
+- CI mẫu: sửa tiêu đề PR thì chạy lại; PR làn Vừa có sửa spec của một CN đã có plan cũng phải chốt CN.
+- `code`: làn Vừa chạm AC thì chạy `soat-ac.mjs --chot CN-xx` trước khi mở PR.
+- Dự án đã khởi tạo: gọi lại `/quy-trinh:khoi-tao` để nhận CI mới. CN làm từ trước 0.2.0 mà cột Kết quả còn trống thì PR đầu tiên sửa spec của CN đó sẽ đỏ tới khi kiểm nốt.
+
 ## 0.2.0 (23-12-2026)
 
 "Đạt" giờ nghĩa là đúng và đủ theo yêu cầu gốc, không chỉ là có test mang mã AC.

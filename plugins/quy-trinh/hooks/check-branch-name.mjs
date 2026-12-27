@@ -1,7 +1,9 @@
 // PreToolUse (Bash|PowerShell): chặn Claude Code tạo/đổi tên branch không có mã việc TF-<id>.
 // Webhook GitHub chỉ gắn branch/commit/PR vào việc qua mã trong tên (backend task-keys.ts),
 // nên branch thiếu mã thì tab Phát triển không bao giờ thấy.
-import { readFileSync } from 'node:fs';
+// Chỉ kiểm repo đã khởi tạo quy trình (có .claude/quy-trinh.json): plugin cài mức người dùng thì hook chạy ở mọi repo.
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 const TASK_KEY = /\bTF-\d+\b/i;
 // Global option của git có kèm giá trị: `git -C dir checkout -b x`
@@ -22,14 +24,34 @@ const valueAfter = (args, flags) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 
-/** Tên branch mà đoạn lệnh git sẽ tạo hoặc đổi thành; undefined nếu không tạo */
+/** Đường dẫn trong lệnh, tính từ `from`; Git Bash trên Windows viết ổ đĩa là /c/… */
+function toPath(from, path) {
+  const native = process.platform === 'win32' ? path.replace(/^\/([A-Za-z])(?=\/|$)/, '$1:/') : path;
+  return resolve(from, native);
+}
+
+function usesQuyTrinh(startDir) {
+  for (let dir = startDir; ; dir = dirname(dir)) {
+    if (existsSync(join(dir, '.claude', 'quy-trinh.json'))) return true;
+    if (dirname(dir) === dir) return false;
+  }
+}
+
+/** Tên branch mà đoạn lệnh git sẽ tạo hoặc đổi thành, kèm thư mục của -C; undefined nếu không tạo */
 function createdBranch(tokens) {
   const gitAt = tokens.findIndex((t) => t === 'git' || t.endsWith('/git') || t.endsWith('\\git') || t === 'git.exe');
   if (gitAt < 0) return undefined;
   let i = gitAt + 1;
-  while (i < tokens.length && tokens[i].startsWith('-')) i += GLOBAL_WITH_VALUE.has(tokens[i]) ? 2 : 1;
-  const sub = tokens[i];
-  const args = tokens.slice(i + 1);
+  let dir = '.';
+  while (i < tokens.length && tokens[i].startsWith('-')) {
+    if (tokens[i] === '-C' && tokens[i + 1]) dir = tokens[i + 1];
+    i += GLOBAL_WITH_VALUE.has(tokens[i]) ? 2 : 1;
+  }
+  const name = branchName(tokens[i], tokens.slice(i + 1));
+  return name && { name, dir };
+}
+
+function branchName(sub, args) {
   if (sub === 'checkout') return valueAfter(args, ['-b', '-B']);
   if (sub === 'switch') return valueAfter(args, ['-c', '-C', '--create', '--force-create']);
   if (sub === 'worktree' && args[0] === 'add') return valueAfter(args, ['-b', '-B']);
@@ -47,11 +69,13 @@ const input = JSON.parse(readFileSync(0, 'utf8'));
 const command = input?.tool_input?.command;
 if (typeof command !== 'string') process.exit(0);
 
+let cwd = input.cwd ?? process.cwd();
 for (const tokens of segments(command)) {
-  const name = createdBranch(tokens);
-  if (name && !TASK_KEY.test(name)) {
+  if (tokens[0] === 'cd' && tokens[1]) cwd = toPath(cwd, tokens[1]);
+  const created = createdBranch(tokens);
+  if (created && !TASK_KEY.test(created.name) && usesQuyTrinh(toPath(cwd, created.dir))) {
     process.stderr.write(
-      `Tên branch "${name}" thiếu mã việc TF-<id>, nên TaskFlow không gắn được branch/commit/PR vào việc.\n` +
+      `Tên branch "${created.name}" thiếu mã việc TF-<id>, nên TaskFlow không gắn được branch/commit/PR vào việc.\n` +
         'Đặt tên dạng feature/TF-<id>-<tieu-de-khong-dau> hoặc bugfix/TF-<id>-<...> (skill /quy-trinh:plan tự đặt).\n' +
         'Chưa biết mã việc thì hỏi người dùng (hoặc nhờ họ tạo việc trên TaskFlow) trước khi tạo branch.\n',
     );

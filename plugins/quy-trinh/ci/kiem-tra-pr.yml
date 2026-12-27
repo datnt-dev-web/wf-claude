@@ -1,11 +1,14 @@
 # Kiểm mỗi PR vào nhánh gốc: lệnh của dự án, soát AC (mỗi AC kiểm tự động phải có test) và mã TF trong tiêu đề.
-# PR của story (tiêu đề "TF-<id>: CN-xx …") còn phải chốt CN: mọi AC phải kiểm đã có Kết quả Pass.
+# PR của story (tiêu đề "TF-<id>: CN-xx …"), hoặc PR sửa spec của một CN đã có plan (làn Vừa), còn phải chốt CN:
+# mọi AC phải kiểm đã có Kết quả Pass.
 # Chạy lại khi push vào nhánh gốc: hai PR cùng xanh vẫn có thể hỏng khi gộp chung.
 # Sinh bởi /quy-trinh:khoi-tao từ mẫu của plugin quy-trinh. Kết quả hiện ở tab Phát triển của TaskFlow.
 name: Kiểm tra PR
 
 on:
   pull_request:
+    # edited: sửa tiêu đề PR thì các bước đọc tiêu đề phải chạy lại
+    types: [opened, synchronize, reopened, edited]
     branches: [__BASE_BRANCH__]
   push:
     branches: [__BASE_BRANCH__]
@@ -19,6 +22,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Commit gộp của PR và cha của nó, để bước chốt CN thấy spec nào bị sửa
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
@@ -34,10 +40,19 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if [[ "$PR_TITLE" =~ ^TF-[0-9]+:[[:space:]]*(CN-[0-9]+) ]]; then
-            node scripts/quy-trinh/soat-ac.mjs --chot "${BASH_REMATCH[1]}"
+          cns=""
+          if [[ "$PR_TITLE" =~ ^TF-[0-9]+:[[:space:]]*(CN-[0-9]+) ]]; then cns="${BASH_REMATCH[1]}"; fi
+          changed=$(git diff --name-only HEAD^1 HEAD -- docs/chuc-nang)
+          for file in $changed; do
+            if [[ "$file" =~ ^docs/chuc-nang/(CN-[0-9]+)[^/]*/spec\.md$ && -f "${file%spec.md}plan.md" ]]; then
+              cns="$cns ${BASH_REMATCH[1]}"
+            fi
+          done
+          cns=$(echo $cns | tr ' ' '\n' | sort -u)
+          if [ -z "$cns" ]; then
+            echo "PR không phải của một CN và không sửa spec của CN đã có plan, bỏ qua."
           else
-            echo "PR không phải của một CN, bỏ qua."
+            node scripts/quy-trinh/soat-ac.mjs --chot $cns
           fi
 
       - name: Tiêu đề PR có mã TF

@@ -65,12 +65,33 @@ Theo khuôn, kèm các điều sau:
 - Điền cột Spec của CN trong bảng chức năng của wiki: `chuc-nang/CN-xx-<slug>/spec.md`.
 
 ## 5. Kiểm bảng AC
+### 5a. Soát mã
 Chạy `node scripts/quy-trinh/soat-ac.mjs CN-xx`:
 - Thoát 1, chỉ có các dòng `THIẾU`: đúng như mong đợi, vì chưa có test.
 - Có `YC THIẾU` hoặc `YC CŨ`: bảng AC chưa khớp wiki. Thêm AC cho YC còn thiếu, sửa Nguồn khỏi YC đã thay hoặc đã bỏ (hoặc báo lead sửa cột YC nguồn của wiki), rồi chạy lại cho tới khi hết hai loại này.
 - `ĐÃ BỎ`: AC đã bỏ mà còn test. Chỉ gặp ở CN đã có code; ghi AC đó là `Chờ TF-<việc mới> (bỏ)` theo bước 7.
 - Thoát 0: đúng khi CN không có AC nào kiểm tự động.
 - Thoát 2: bảng AC hoặc tiêu đề cột sai. Sửa spec rồi chạy lại cho tới khi hết thoát 2.
+
+### 5b. Soát chất lượng
+Lệnh trên chỉ soát mã, không biết AC viết đủ ý hay chưa. AC thiếu ở đây thì code thiếu mà mọi chốt phía sau vẫn báo đạt. Đọc lại spec như người chưa biết CN này, đi từng nhóm:
+
+| Nhóm | Hỏi gì |
+| --- | --- |
+| **Lời khách** | Mỗi ý trong cột "Lời khách (trích)" của các YC nguồn có AC nào kiểm chưa? Một YC có thể gồm nhiều ý |
+| **Đầu vào** | Mỗi trường người dùng nhập hay API nhận: thiếu, sai dạng, ngoài khoảng, hai trường trái nhau (giờ kết thúc trước giờ bắt đầu) thì sao? |
+| **Biên** | Đúng bằng giới hạn, vừa quá giới hạn, trùng, rỗng, sát nhau |
+| **Quyền** | Mỗi hành động: từng vai trò ở mục 2 của wiki, người chưa đăng nhập, dữ liệu của người khác |
+| **Trạng thái** | Làm lại lần hai, làm khi đối tượng đã đổi trạng thái hoặc đã bị xóa, hai người làm cùng lúc |
+| **Đo được** | Then còn chữ không kiểm được ("nhanh", "hợp lệ", "phù hợp", "báo lỗi") mà thiếu mã, câu chữ hay con số |
+| **Mâu thuẫn** | Hai AC cùng Given và When mà khác Then; AC trái với BR, với wiki, hay với spec của CN phụ thuộc; một thứ mang hai tên |
+
+Xử lý mỗi chỗ tìm được:
+- Wiki, BR, `docs/code.md` hay code hiện có đã trả lời, hoặc chỉ có một cách an toàn hiển nhiên: thêm hoặc sửa AC, Nguồn ghi đúng nơi đó hoặc `[Suy luận]`. Điều Claude tự chốt thì ghi ở mục 6 kèm `(quyết định của Claude)`.
+- Phải chọn giữa các cách mà khách sẽ thấy khác nhau: không tự chốt. Thêm một Q-xx vào mục 7 của wiki theo cách viết câu hỏi của skill `wiki`; AC làm theo phương án đề xuất, mục 6 ghi `[Giả định] (chờ Q-xx)`.
+- Là hành vi wiki không nêu: theo dòng "Phạm vi" ở bước 3, không thêm AC.
+
+Không thêm AC cho đủ nhóm: nhóm không áp dụng cho CN thì bỏ qua. Nhiều đầu vào sai cho cùng một kết quả thì gộp vào một AC. Chế độ Demo vẫn soát đủ; "Kiểm bằng" theo bảng ở mục Chế độ. Có thêm hay sửa AC thì chạy lại 5a.
 
 ## 6. Chuyển một CN từ Demo sang Thật
 Lead gọi `/quy-trinh:spec CN-xx` sau khi đã đổi cờ chế độ trong wiki thành `Thật` và đã có story bổ sung test (`TF-<id>`, do `/quy-trinh:giao-viec` tạo). Chưa biết `<id>` thì hỏi lead.
@@ -104,6 +125,7 @@ Gửi lead một tin, mỗi CN một khối:
 - các chỗ `(quyết định của Claude)` để lead soát;
 - quyết định thiết kế: đã chốt qua brainstorming, hoặc "Không có quyết định thiết kế để mở";
 - kết quả lệnh soát AC;
+- kết quả soát chất lượng (5b): AC đã thêm hoặc sửa vì nhóm nào, Q-xx mới, nhóm nào không áp dụng;
 - khi sửa theo một lần đổi yêu cầu: AC thêm, sửa, bỏ kèm "Kiểm bằng" mới, và việc người làm cần làm tiếp (bảng ở bước 6a của skill `wiki`).
 
-Rồi hỏi commit theo `quy-tac-chung.md` mục 5, gồm các `spec.md` và `docs/wiki.md` (cột Spec; mục 10 khi sửa theo lần đổi). Lead đồng ý thì commit với message `TF-<id>: spec CN-xx <Tên>` (nhiều CN thì ghi đủ các mã). Bước kế: `/quy-trinh:giao-viec CN-xx`; sửa theo lần đổi thì lead nói "xong đợt" để mở PR tài liệu của lần đổi.
+Rồi hỏi commit theo `quy-tac-chung.md` mục 5, gồm các `spec.md` và `docs/wiki.md` (cột Spec; mục 7 khi có Q-xx mới; mục 10 khi sửa theo lần đổi). Lead đồng ý thì commit với message `TF-<id>: spec CN-xx <Tên>` (nhiều CN thì ghi đủ các mã). Bước kế: `/quy-trinh:giao-viec CN-xx`; sửa theo lần đổi thì lead nói "xong đợt" để mở PR tài liệu của lần đổi.

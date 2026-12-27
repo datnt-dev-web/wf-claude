@@ -6,7 +6,7 @@ Sơ đồ quy trình và hướng dẫn nhanh cho thành viên: https://datnt-de
 
 ## Trạng thái
 
-Bản mới nhất: `0.2.0` (23-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
+Bản mới nhất: `0.2.1` (27-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
 
 | Lệnh | Ai gọi | Làm gì | Trạng thái |
 | --- | --- | --- | --- |
@@ -25,9 +25,10 @@ Bản mới nhất: `0.2.0` (23-12-2026). Thay đổi của từng bản: `CHANG
 
 | Chốt | Khi nào | Kiểm gì |
 | --- | --- | --- |
+| Soát chất lượng spec | Trong `/quy-trinh:spec`, trước khi trình lead | Bảng AC đủ ý của khách, đủ đầu vào sai, biên, quyền, trạng thái; không mơ hồ, không mâu thuẫn |
 | Soát AC | Mọi PR, và mỗi lần push vào nhánh gốc | Mỗi YC của CN có AC; mỗi AC tự động có test chạy thật (todo, skip, bị `.only` loại ra đều không tính) |
 | Test hồi quy | Cuối phase: phase và module bị ảnh hưởng. Cuối CN, mọi PR, push vào nhánh gốc: toàn bộ | Code mới không làm hỏng chỗ cũ |
-| Chốt CN (`soat-ac.mjs --chot CN-xx`) | Trước khi mở PR của CN; CI chạy lại trên PR đó | Mọi AC, kể cả kiểm tay, đã có `Pass` |
+| Chốt CN (`soat-ac.mjs --chot CN-xx`) | Trước khi mở PR của CN, hoặc PR làn Vừa có sửa AC; CI chạy lại trên PR đó | Mọi AC, kể cả kiểm tay, đã có `Pass` |
 | Nghiệm thu (`soat-ac.mjs --nghiem-thu`) | Cuối đợt, trước khi bàn giao | Mọi YC, BR trong wiki đã đạt; mọi câu hỏi đã được khách trả lời |
 
 Máy kiểm được mã và kết quả, không hiểu nội dung. Ba chỗ vẫn cần người đọc: lead duyệt AC có đúng ý khách, review đối chiếu test với Then, và người làm xác nhận phần kiểm tay.
@@ -35,7 +36,7 @@ Máy kiểm được mã và kết quả, không hiểu nội dung. Ba chỗ v�
 Đi kèm plugin:
 - `scripts/soat-ac.mjs`: soát mỗi AC kiểm tự động đã có test mang mã `CN-xx/AC-yy`, chốt CN, nghiệm thu cả dự án. `khoi-tao` chép file này vào repo dự án để CI chạy trên mọi PR.
 - `ci/kiem-tra-pr.yml`: workflow CI mẫu. `khoi-tao` điền các lệnh của dự án (cài, lint, test) vào; sau đó là soát AC, chốt CN và kiểm tiêu đề PR có mã TF.
-- Hook kiểm tên branch: chặn Claude Code tạo branch thiếu mã `TF-<id>`, vì webhook của TaskFlow chỉ gắn branch, commit, PR vào việc qua mã này.
+- Hook kiểm tên branch, chỉ ở repo có `.claude/quy-trinh.json`: chặn Claude Code tạo branch thiếu mã `TF-<id>`, vì webhook của TaskFlow chỉ gắn branch, commit, PR vào việc qua mã này.
 
 Đã thiết kế, chưa làm: chuyển một CN đã làm ở chế độ Demo sang Thật bằng một story "Bổ sung test". Hiện lead tạo story đó bằng tay trên TaskFlow, và thành viên thêm phase mới vào `plan.md` có sẵn.
 
@@ -54,7 +55,7 @@ Máy kiểm được mã và kết quả, không hiểu nội dung. Ba chỗ v�
    claude plugin install quy-trinh@quy-trinh-claude --scope project
    ```
    Lệnh đầu cần vì `superpowers` nằm ở marketplace chính thức, và marketplace này không tự có khi cài bằng lệnh.
-4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.0`.
+4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.1`.
 
 Các lệnh ở bước 3 đã thử ngày 15-12-2026 trên cấu hình Claude Code trống (`CLAUDE_CONFIG_DIR` mới): `quy-trinh` 0.1.0 cài kèm `superpowers` 7.0.2.
 

@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { makeRepo } from './helpers/repo.mjs';
 
 const yml = readFileSync('plugins/quy-trinh/ci/kiem-tra-pr.yml', 'utf8');
 const lines = yml.split(/\r?\n/);
@@ -35,15 +37,55 @@ test('chạy cả khi push vào nhánh gốc; các bước đọc tiêu đề PR
   }
 });
 
-test('bước chốt CN: lấy mã CN từ tiêu đề PR của story, bỏ qua PR khác', (t) => {
+// Lấy đoạn run của bước chốt CN, thay lệnh soát bằng echo để xem nó định chốt CN nào
+function chotScript() {
   const start = lines.findIndex((line) => line.includes('Chốt CN của PR'));
   const run = lines.findIndex((line, i) => i > start && line.trim() === 'run: |');
   const end = lines.findIndex((line, i) => i > run && line.trim() === '');
-  const script = lines.slice(run + 1, end).join('\n').replace('node scripts/quy-trinh/soat-ac.mjs', 'echo');
-  const bash = (title) => spawnSync('bash', ['-s'], { input: `PR_TITLE='${title}'\n${script}\n`, encoding: 'utf8' });
-  if (bash('x').error) return t.skip('máy không có bash');
-  assert.equal(bash('TF-202: CN-02 Đặt phòng (TF-211)').stdout.trim(), '--chot CN-02');
-  for (const title of ['TF-310: Tài liệu đợt 1', 'TF-5: sửa lỗi CN-02']) assert.match(bash(title).stdout, /bỏ qua/);
+  return lines.slice(run + 1, end).join('\n').replace('node scripts/quy-trinh/soat-ac.mjs', 'echo');
+}
+
+/** Repo có commit gộp như GitHub checkout cho PR: HEAD^1 là nhánh gốc, HEAD là bản đã gộp `changed` */
+function prRepo(changed) {
+  const dir = makeRepo({
+    'docs/chuc-nang/CN-02-dat-phong/spec.md': 'cũ',
+    'docs/chuc-nang/CN-02-dat-phong/plan.md': '# plan',
+    'docs/chuc-nang/CN-03-duyet/spec.md': 'cũ',
+    'src/a.mjs': 'cũ',
+  });
+  const git = (...args) => {
+    const r = spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  git('init', '-q', '-b', 'develop');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'gốc');
+  git('switch', '-q', '-c', 'pr');
+  for (const file of changed) writeFileSync(join(dir, file), 'mới');
+  git('commit', '-q', '-am', 'sửa');
+  git('switch', '-q', 'develop');
+  git('merge', '-q', '--no-ff', '-m', 'gộp', 'pr');
+  return dir;
+}
+
+test('bước chốt CN: chốt CN ở tiêu đề PR và CN có spec bị sửa mà đã có plan', (t) => {
+  if (spawnSync('bash', ['-c', 'true']).error) return t.skip('máy không có bash');
+  const SPEC_02 = 'docs/chuc-nang/CN-02-dat-phong/spec.md';
+  const SPEC_03 = 'docs/chuc-nang/CN-03-duyet/spec.md';
+  const chot = (title, changed) => {
+    const r = spawnSync('bash', ['-e', '-s'], { cwd: prRepo(changed), input: `PR_TITLE='${title}'\n${chotScript()}\n`, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  assert.equal(chot('TF-202: CN-02 Đặt phòng (TF-211)', [SPEC_02]), '--chot CN-02', 'PR của story, không chốt hai lần');
+  assert.equal(chot('TF-5: sửa lỗi trùng giờ', [SPEC_02, 'src/a.mjs']), '--chot CN-02', 'PR làn Vừa có sửa AC');
+  assert.match(chot('TF-5: sửa lỗi CN-02', ['src/a.mjs']), /bỏ qua/, 'PR làn Nhỏ');
+  assert.match(chot('TF-310: Tài liệu đợt 1', [SPEC_03]), /bỏ qua/, 'PR tài liệu của CN chưa làm');
+});
+
+test('sửa tiêu đề PR thì CI chạy lại; checkout đủ sâu để so với nhánh gốc', () => {
+  assert.match(yml, /types: \[opened, synchronize, reopened, edited\]/);
+  assert.match(yml, /fetch-depth: 2/);
 });
 
 test('hướng dẫn chặn deploy nêu job kiem-tra và needs', () => {

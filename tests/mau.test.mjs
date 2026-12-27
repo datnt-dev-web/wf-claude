@@ -251,6 +251,11 @@ test('skill nghiem-thu: chạy trên nhánh gốc, đối chiếu yêu cầu g�
   for (const text of ['origin/<baseBranch>', 'soat-ac.mjs --nghiem-thu', 'chỉ đọc và báo cáo', 'Nghi thiếu']) assert.ok(skill.includes(text), text);
 });
 
+test('skill spec: soát chất lượng bảng AC trước khi trình lead, không tự chốt nghiệp vụ của khách', () => {
+  const skill = readSkill('spec');
+  for (const text of ['### 5b. Soát chất lượng', '| **Đầu vào** |', '| **Mâu thuẫn** |', 'Q-xx', 'kết quả soát chất lượng']) assert.ok(skill.includes(text), text);
+});
+
 test('cuối CN: skill code, mẫu PR và mẫu CLAUDE.md cùng dùng lệnh chốt', () => {
   for (const text of [readSkill('code'), read('pr.md'), read('claude-md.md')]) assert.ok(text.includes('soat-ac.mjs --chot CN-xx'));
 });
