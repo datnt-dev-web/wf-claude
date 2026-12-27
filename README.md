@@ -63,7 +63,7 @@ Bản `superpowers` đã chạy thử cùng plugin: 7.0.2. Khi `superpowers` lê
 
 ## Cập nhật
 
-Lead báo có bản mới thì chạy:
+Lead báo có bản mới thì chạy trong thư mục repo dự án, rồi mở lại Claude Code:
 
 ```bash
 claude plugin marketplace update quy-trinh-claude

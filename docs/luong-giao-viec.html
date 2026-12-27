@@ -110,13 +110,13 @@
         </ul>
       </section>
       <section class="card" aria-labelledby="the-lead">
-        <h3 id="the-lead">Lead: 5 lệnh</h3>
+        <h3 id="the-lead">Lead: 6 lệnh</h3>
         <p class="sub">Chạy trên branch tài liệu của đợt; cả đợt là một PR tài liệu.</p>
         <ul class="cmds compact">
           <li><span class="cmd"><code>/quy-trinh:khoi-tao</code></span><span class="when">Một lần cho mỗi dự án: cấu hình, CI, mục quy trình trong <code>CLAUDE.md</code></span></li>
           <li><span class="cmd"><code>/quy-trinh:wiki &lt;file&gt;</code></span><span class="when">Yêu cầu của khách → chức năng CN, câu hỏi gửi khách, lộ trình</span></li>
           <li><span class="cmd"><code>/quy-trinh:code-md</code></span><span class="when">Bản đồ code <code>docs/code.md</code></span></li>
-          <li><span class="cmd"><code>/quy-trinh:spec CN-02</code></span><span class="when">Spec và bảng case nghiệm thu (AC)</span></li>
+          <li><span class="cmd"><code>/quy-trinh:spec CN-02</code></span><span class="when">Spec và bảng case nghiệm thu (AC); tự soát chất lượng trước khi trình lead</span></li>
           <li><span class="cmd"><code>/quy-trinh:giao-viec CN-02</code></span><span class="when">Tạo story trên TaskFlow, chọn người làm và deadline</span></li>
           <li><span class="cmd"><code>/quy-trinh:nghiem-thu</code></span><span class="when">Cuối đợt: đối chiếu từng yêu cầu gốc của khách với kết quả kiểm</span></li>
         </ul>
@@ -178,10 +178,12 @@ Phạm vi ảnh hưởng
     <ol class="install">
       <li><div><b>MCP <code>taskflow</code></b>, để Claude đọc story và tạo task con. Cài bằng lệnh <code>claude mcp add …</code> trong README của TaskFlow. <b>graphify</b>, để Claude đo phạm vi ảnh hưởng (cần <code>uv</code>; thiếu thì Claude đo bằng Grep, kém chắc hơn):
         <div class="cmd"><code>uv tool install graphifyy</code></div></div></li>
-      <li><div><b>Plugin <code>quy-trinh</code></b>. Mở repo dự án bằng Claude Code và chọn tin cậy thư mục: Claude Code đề nghị cài <code>quy-trinh</code> kèm <code>superpowers</code>, vì lead đã khai báo trong <code>.claude/settings.json</code>. Đồng ý là xong. Không thấy đề nghị thì cài tay:
+      <li><div><b>Plugin <code>quy-trinh</code></b>. Mở repo dự án bằng Claude Code và chọn tin cậy thư mục: Claude Code đề nghị cài <code>quy-trinh</code> kèm <code>superpowers</code>, vì lead đã khai báo trong <code>.claude/settings.json</code>. Đồng ý là xong. Không thấy đề nghị thì cài tay, chạy trong thư mục repo:
+        <div class="cmd"><code>claude plugin marketplace add anthropics/claude-plugins-official</code></div>
         <div class="cmd"><code>claude plugin marketplace add datnt-dev-web/wf-claude</code></div>
-        <div class="cmd"><code>claude plugin install quy-trinh@quy-trinh-claude</code></div></div></li>
-      <li><div><b>Kiểm.</b> Gõ <code>/quy-trinh:</code> trong Claude Code, thấy <code>plan</code> và <code>code</code> là được. Lead báo có bản mới thì cập nhật:
+        <div class="cmd"><code>claude plugin install quy-trinh@quy-trinh-claude --scope project</code></div></div></li>
+      <li><div><b>Kiểm.</b> Gõ <code>/quy-trinh:</code> trong Claude Code, thấy <code>plan</code> và <code>code</code> là được. Lead báo có bản mới thì cập nhật, chạy trong thư mục repo rồi mở lại Claude Code:
+        <div class="cmd"><code>claude plugin marketplace update quy-trinh-claude</code></div>
         <div class="cmd"><code>claude plugin update quy-trinh@quy-trinh-claude</code></div></div></li>
     </ol>
 
@@ -206,6 +208,7 @@ Phạm vi ảnh hưởng
     <h2 id="quy-tac">Quy tắc cần nhớ</h2>
     <ul class="rules">
       <li class="warn"><b>Chỉ code trên branch của story</b> (<code>feature/TF-&lt;mã&gt;-…</code>). Không đẩy thẳng vào <code>develop</code>: ở TaskFlow, đẩy vào đó là deploy lên production.</li>
+      <li><b>Tên branch phải có mã <code>TF-&lt;id&gt;</code>.</b> Plugin chặn Claude tạo branch thiếu mã, chỉ ở repo đã chạy <code>/quy-trinh:khoi-tao</code>.</li>
       <li class="warn"><b>Không tự merge PR.</b> Lead merge khi CI xanh và mọi AC phải kiểm đã có Pass.</li>
       <li><b>Spec do lead viết.</b> Thấy sai hoặc thiếu thì báo lead sửa, rồi gọi lại <code>/quy-trinh:plan TF-&lt;mã&gt;</code> để cập nhật plan.</li>
       <li><b>Giữ nguyên tên test</b> <code>CN-xx/AC-yy: …</code> (làn Vừa, Lớn). Lệnh soát AC dựa vào tên này để biết AC nào đã có test.</li>
@@ -284,8 +287,8 @@ Nam      /quy-trinh:code TF-325
 | Wiki mục Vai trò | AC-03 | Quyền    | API (ma trận quyền) | P1.1 · TF-211 | tests/bookings.test.mjs:4 | Pass (12-12-2026) |
 | YC-07            | —     | —        | —                   | —             | —                         | chưa có AC        |</pre>
 
-    <h2 id="h1">1 · Tổng quan: 8 bước, 7 skill</h2>
-    <p class="note">Trước bước 01, lead chạy <code>/quy-trinh:khoi-tao</code> một lần cho mỗi dự án. Bước 01–03 nằm chung một PR tài liệu của đợt; thành viên chỉ bắt đầu khi PR này đã merge. Thành viên chỉ gọi <code>plan</code> và <code>code</code>. Task con sang Xong khi phase của nó xanh (skill <code>code</code> hỏi rồi chuyển); story tự sang Xong khi PR merge, qua webhook.</p>
+    <h2 id="h1">1 · Tổng quan: 8 bước cho một chức năng</h2>
+    <p class="note">Plugin có 8 skill. Hình vẽ 6 skill dùng trong một đợt; hai skill còn lại nằm ngoài hình: <code>/quy-trinh:khoi-tao</code> chạy một lần cho mỗi dự án, trước bước 01, và <code>/quy-trinh:nghiem-thu</code> chạy cuối đợt, khi các CN đã merge. Ở bước 02, skill <code>spec</code> soát chất lượng bảng AC trước khi trình lead: đủ ý khách, đầu vào sai, biên, quyền, trạng thái, đo được, không mâu thuẫn; chỗ khách phải chọn thì thành câu hỏi Q-xx. Bước 01–03 nằm chung một PR tài liệu của đợt; thành viên chỉ bắt đầu khi PR này đã merge. Thành viên chỉ gọi <code>plan</code> và <code>code</code>. Task con sang Xong khi phase của nó xanh (skill <code>code</code> hỏi rồi chuyển); story tự sang Xong khi PR merge, qua webhook.</p>
     <div class="diagram-container">
       <svg viewBox="0 0 1280 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="luong-giao-viec-title luong-giao-viec-desc">
         <title id="luong-giao-viec-title">Tổng quan quy trình giao việc</title>
@@ -999,6 +1002,7 @@ Quy ước: module mới = thư mục mới dưới backend/src/&lt;tính-năng&
           <tr><td>Commit theo lần đổi</td><td><code>code</code></td><td>Thành viên</td><td>GitHub</td><td>mã việc mới ở dòng đầu, mã lần đổi ở dòng <code>Theo:</code></td><td><code>TF-325: … · Theo: TF-320</code></td></tr>
           <tr><td>Test</td><td><code>code</code></td><td>Thành viên</td><td>thư mục test của repo</td><td>thay it.todo, giữ nguyên tên CN-xx/AC-yy</td><td><code>it('CN-02/AC-02: trùng giờ thì trả 409')</code></td></tr>
           <tr><td>PR</td><td><code>code</code></td><td>Thành viên</td><td>GitHub</td><td>mã story + các task con ở tiêu đề; thân PR có bảng truy vết</td><td><code>TF-202: CN-02 Đặt phòng theo giờ (TF-211, TF-212)</code></td></tr>
+          <tr><td>Nghiệm thu</td><td><code>nghiem-thu</code></td><td>Lead, cuối đợt</td><td>báo cáo trong Claude Code, không ghi file</td><td>từng YC, BR, Q của wiki và kết quả</td><td><code>node scripts/quy-trinh/soat-ac.mjs --nghiem-thu</code></td></tr>
         </tbody>
       </table>
     </div>
