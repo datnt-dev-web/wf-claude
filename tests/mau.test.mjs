@@ -259,3 +259,20 @@ test('skill spec: soát chất lượng bảng AC trước khi trình lead, khô
 test('cuối CN: skill code, mẫu PR và mẫu CLAUDE.md cùng dùng lệnh chốt', () => {
   for (const text of [readSkill('code'), read('pr.md'), read('claude-md.md')]) assert.ok(text.includes('soat-ac.mjs --chot CN-xx'));
 });
+
+test('mẫu CLAUDE.md: mục Thiết lập máy đủ bốn thứ, không lộ địa chỉ nội bộ, khoi-tao điền chỗ trống', () => {
+  const section = read('claude-md.md');
+  assert.match(section, /^## Thiết lập máy \(Claude tự làm\)$/m);
+  for (const text of [
+    'claude plugin install quy-trinh@quy-trinh-claude --scope project',
+    'superpowers@claude-plugins-official',
+    'uv tool install graphifyy',
+    'claude mcp add taskflow',
+    'Không hỏi mật khẩu trong khung chat',
+    '__TASKFLOW_URL__',
+    '__TASKFLOW_MCP__',
+  ]) assert.ok(section.includes(text), text);
+  assert.ok(!/https?:\/\//.test(section), 'mẫu nằm ở repo công khai, không ghi URL');
+  const skill = readSkill('khoi-tao');
+  for (const text of ['__TASKFLOW_URL__', '__TASKFLOW_MCP__', '"autoUpdate": true']) assert.ok(skill.includes(text), text);
+});

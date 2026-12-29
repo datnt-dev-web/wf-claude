@@ -43,6 +43,7 @@ Kết quả là các file sau, đều nằm trong repo dự án và được com
 
    `glob` của mỗi `testFiles` khớp đúng nơi repo đang đặt file test.
 5. **Mã việc tài liệu:** theo `quy-tac-chung.md` mục 5.
+6. **MCP TaskFlow cho thành viên:** địa chỉ máy chủ TaskFlow và gói MCP (URL file `.tgz` hoặc tên gói npm), lấy ở mục MCP trong README của TaskFlow. Không đọc cấu hình MCP trên máy lead để lấy hai giá trị này, vì ở đó có mật khẩu.
 
 ## 3. Tạo file
 Chuyển sang branch tài liệu (`quy-tac-chung.md` mục 5) trước, rồi mới tạo các file dưới đây.
@@ -63,7 +64,7 @@ Chuyển sang branch tài liệu (`quy-tac-chung.md` mục 5) trước, rồi m�
 **b. `.claude/settings.json`**: đọc file cũ (không có thì bắt đầu từ `{}`), thêm hai khóa dưới đây, giữ nguyên mọi khóa khác (`permissions`, `hooks`…), ghi lại JSON thụt 2 dấu cách:
 
 ```json
-"extraKnownMarketplaces": { "quy-trinh-claude": { "source": { "source": "github", "repo": "datnt-dev-web/wf-claude" } } },
+"extraKnownMarketplaces": { "quy-trinh-claude": { "source": { "source": "github", "repo": "datnt-dev-web/wf-claude" }, "autoUpdate": true } },
 "enabledPlugins": { "quy-trinh@quy-trinh-claude": true }
 ```
 
@@ -84,7 +85,7 @@ Chuyển sang branch tài liệu (`quy-tac-chung.md` mục 5) trước, rồi m�
 
 **e. `docs/chuc-nang/.gitkeep`**: file rỗng. `docs/wiki.md` và `docs/code.md` do `/quy-trinh:wiki` và `/quy-trinh:code-md` tạo sau.
 
-**f. `CLAUDE.md`**: thêm toàn bộ nội dung `${CLAUDE_PLUGIN_ROOT}/mau/claude-md.md` vào cuối file, giữ nguyên chữ, kể cả mục "Khi dùng superpowers trong dự án này". `CLAUDE.md` đã có mục `## Quy trình làm việc (plugin \`quy-trinh\`)` thì thay mục đó, không thêm lần hai. Phần `CLAUDE.md` có từ trước (ngoài mục vừa thêm) còn chỗ nào bảo dùng `phat-trien-module` thì chỉ ra cho lead, không tự xóa.
+**f. `CLAUDE.md`**: thêm toàn bộ nội dung `${CLAUDE_PLUGIN_ROOT}/mau/claude-md.md` vào cuối file, giữ nguyên chữ, kể cả mục "Khi dùng superpowers trong dự án này". `CLAUDE.md` đã có mục `## Quy trình làm việc (plugin \`quy-trinh\`)` thì thay mục đó, không thêm lần hai; mục `## Thiết lập máy (Claude tự làm)` cũng vậy. Thay mọi `__TASKFLOW_URL__` và `__TASKFLOW_MCP__` bằng hai giá trị lead đưa ở bước 2 (khởi tạo lại thì giữ giá trị đang có trong `CLAUDE.md`). Repo dự án công khai thì hỏi lead trước khi ghi địa chỉ nội bộ vào đó. Phần `CLAUDE.md` có từ trước (ngoài mục vừa thêm) còn chỗ nào bảo dùng `phat-trien-module` thì chỉ ra cho lead, không tự xóa.
 
 **g. `.gitignore`**: thêm dòng `graphify-out/` (đồ thị code mà các skill dùng để đo phạm vi ảnh hưởng; mỗi máy tự dựng). File đã có dòng này thì không thêm; chưa có file thì tạo.
 
@@ -100,7 +101,7 @@ Tìm trong `.github/workflows/` workflow chạy khi `push` vào `baseBranch` và
 Gửi lead một tin gồm:
 1. Bảng file mới và file sửa (như bảng đầu skill), cùng các lệnh đã chọn cho CI.
 2. Việc lead làm tay trên TaskFlow: gắn repo GitHub vào dự án, và đặt **nhánh xong** (`doneBranch`) đúng bằng `baseBranch`. Hai nhánh lệch nhau thì PR merge xong không đóng được việc. MCP không đọc được cài đặt này, nên skill chỉ nhắc được.
-3. Việc của mỗi thành viên, một lần cho mỗi máy: cài MCP `taskflow` theo README của TaskFlow, và cài graphify bằng `uv tool install graphifyy` để Claude đo phạm vi ảnh hưởng của việc (thiếu graphify thì Claude đo bằng Grep, kém chắc hơn). Máy lead chưa có graphify thì nói luôn ở đây. Khi mở repo và tin cậy thư mục, Claude Code đề nghị cài plugin `quy-trinh` (kèm `superpowers`) nhờ khai báo trong `.claude/settings.json`.
+3. Việc của mỗi thành viên: pull repo, mở Claude Code ở gốc repo, tin cậy thư mục và nhắn một câu bất kỳ. Claude đọc mục "Thiết lập máy" trong `CLAUDE.md`, tự cài plugin `quy-trinh`, `superpowers` và graphify (`uv tool install graphifyy`), rồi đưa lệnh cài MCP `taskflow` để thành viên tự nhập mật khẩu. Máy lead chưa có graphify thì nói luôn ở đây.
 4. Bước kế: `/quy-trinh:wiki <file yêu cầu của khách>`, và `/quy-trinh:code-md` nếu repo đã có code.
 5. Câu hỏi: "Commit các file trên vào `<branch>`?"
 

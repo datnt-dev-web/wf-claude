@@ -1,4 +1,4 @@
-// quy-trinh 0.2.2: chép từ plugin, đừng sửa tay trong repo dự án
+// quy-trinh 0.2.3: chép từ plugin, đừng sửa tay trong repo dự án
 // Soát AC: mỗi AC kiểm tự động trong spec phải có test mang mã CN-xx/AC-yy; mỗi YC hiệu lực của CN
 // (theo docs/wiki.md) phải có AC ghi nguồn; AC đã bỏ không còn test.
 // Cách gọi: node scripts/quy-trinh/soat-ac.mjs [--plan | --chot | --ma-tran] [CN-xx …], hoặc --nghiem-thu
@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const VERSION = '0.2.2';
+export const VERSION = '0.2.3';
 
 const CONFIG_PATH = join('.claude', 'quy-trinh.json');
 

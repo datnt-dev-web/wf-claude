@@ -1,3 +1,45 @@
+## Thiết lập máy (Claude tự làm)
+
+**Claude: ở tin nhắn đầu tiên của mỗi phiên làm việc với người dùng**, kiểm bốn thứ dưới đây trước khi làm việc khác. Đủ cả thì làm luôn việc được nhờ, không nhắc gì. Thiếu thứ nào thì báo một câu, tự chạy lệnh cài thứ đó ở gốc repo, rồi mới làm tiếp. Subagent, CI và phiên `claude -p` bỏ qua mục này.
+
+| Cần có | Coi là thiếu khi | Cách cài |
+| --- | --- | --- |
+| Plugin `quy-trinh` | Danh sách skill không có `quy-trinh:*` | Lệnh a |
+| Plugin `superpowers` | Danh sách skill không có `superpowers:*` | Đi kèm lệnh a. Đã có `quy-trinh` mà vẫn thiếu: `claude plugin install superpowers@claude-plugins-official --scope project` |
+| graphify | `graphify --version` không chạy được | Lệnh b |
+| MCP `taskflow` | Không có tool `mcp__taskflow__*`, kể cả trong danh sách tool tải sau | Lệnh c, người dùng tự chạy |
+
+a. Plugin, một lần cho mỗi bản clone:
+
+```bash
+claude plugin marketplace add anthropics/claude-plugins-official
+claude plugin marketplace add datnt-dev-web/wf-claude
+claude plugin install quy-trinh@quy-trinh-claude --scope project
+```
+
+b. graphify, một lần cho mỗi máy:
+
+```bash
+uv tool install graphifyy
+```
+
+Chưa có `uv` thì cài trước: Windows `winget install --id astral-sh.uv -e`, macOS `brew install uv`. Vừa cài `uv` xong mà chưa gọi được thì phải mở lại terminal.
+
+c. MCP `taskflow`, một lần cho mỗi máy. Lệnh cần mật khẩu TaskFlow của chính người dùng, nên Claude không tự chạy, và cũng không chạy `claude mcp get taskflow` vì lệnh đó có thể in mật khẩu. Đưa nguyên khối sau để người dùng dán vào một cửa sổ PowerShell riêng; hộp thoại sẽ hỏi email và mật khẩu:
+
+```powershell
+$c = Get-Credential -Message 'Email và mật khẩu TaskFlow'
+claude mcp add taskflow --scope user --env TASKFLOW_URL=__TASKFLOW_URL__ --env "TASKFLOW_EMAIL=$($c.UserName)" --env "TASKFLOW_PASSWORD=$($c.GetNetworkCredential().Password)" '--' cmd /c npx -y __TASKFLOW_MCP__
+```
+
+macOS, Linux: `claude mcp add taskflow --scope user --env TASKFLOW_URL=__TASKFLOW_URL__ --env TASKFLOW_EMAIL=<email> --env TASKFLOW_PASSWORD='<mật khẩu>' -- npx -y __TASKFLOW_MCP__`.
+
+- Không hỏi mật khẩu trong khung chat, không ghi mật khẩu vào file của repo.
+- Đã khai MCP mà không kết nối được thì bảo người dùng gõ `/mcp` xem lỗi, không khai lại.
+- Cài xong, nhắc người dùng mở phiên mới để nhận đủ plugin và MCP. Phiên mới gõ `/quy-trinh:` thấy danh sách lệnh, gõ `/mcp` thấy `taskflow` đã kết nối là được.
+- Lệnh lỗi hoặc người dùng từ chối thì dán nguyên lỗi và nói thứ nào còn thiếu; không tự làm theo quy trình khác. Riêng graphify thiếu thì vẫn làm việc được, đo bằng Grep.
+- Plugin tự cập nhật nhờ `autoUpdate` trong `.claude/settings.json`. Cập nhật tay: `claude plugin marketplace update quy-trinh-claude` rồi `claude plugin update quy-trinh@quy-trinh-claude --scope project`.
+
 ## Quy trình làm việc (plugin `quy-trinh`)
 
 Dự án này giao việc và làm việc theo plugin `quy-trinh` (cài kèm `superpowers`). Không dùng skill `phat-trien-module` cho dự án này.

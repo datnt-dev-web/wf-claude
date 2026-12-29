@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 (30-12-2026)
+
+- Mẫu `CLAUDE.md`: thêm mục "Thiết lập máy". Thành viên pull repo rồi mở Claude Code thì Claude tự cài plugin `quy-trinh`, `superpowers` và graphify; MCP `taskflow` thì Claude đưa lệnh để thành viên tự nhập mật khẩu.
+- `khoi-tao`: hỏi địa chỉ TaskFlow và gói MCP để điền vào mục trên; bật `autoUpdate` cho marketplace trong `.claude/settings.json`.
+- Sửa hướng dẫn: khai báo trong `.claude/settings.json` không tự cài plugin, mỗi bản clone phải cài một lần.
+- Dự án đã khởi tạo: gọi lại `/quy-trinh:khoi-tao` để nhận mục mới.
+
 ## 0.2.2 (27-12-2026)
 
 - Hook tên branch: chữ `git switch -c …` nằm trong nội dung (heredoc, here-string, chuỗi trong nháy, chú thích) không còn bị coi là lệnh tạo branch. Trước đó ghi một file hướng dẫn hay một message có chữ này bằng lệnh shell thì bị chặn nhầm.

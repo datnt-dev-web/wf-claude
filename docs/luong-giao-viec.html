@@ -91,13 +91,13 @@
 </head>
 <body>
   <div class="frame">
-    <p class="eyebrow">Quy trình · plugin quy-trinh 0.2.2</p>
+    <p class="eyebrow">Quy trình · plugin quy-trinh 0.2.3</p>
     <h1>Quy trình giao việc theo bộ skill dùng chung</h1>
     <p class="lede">Trang này dành cho cả nhóm. <b>Lead</b> viết tài liệu (wiki, spec) và giao story trên TaskFlow. <b>Thành viên</b> nhận story rồi gọi hai lệnh để Claude lập plan, viết test, code và mở PR theo cùng một khuôn. Mã <code>TF-&lt;id&gt;</code> đi từ story tới branch, commit và PR, nhờ vậy TaskFlow tự cập nhật tiến độ.</p>
     <p class="toc"><a href="#bat-dau">Bắt đầu nhanh</a> · <a href="#chon-lan">Chọn làn</a> · <a href="#cai-dat">Cài một lần</a> · <a href="#vong-lam-viec">Một vòng làm việc</a> · <a href="#quy-tac">Quy tắc</a> · <a href="#hoi-nhanh">Hỏi nhanh</a> · <a href="#doi-yeu-cau">Khách đổi yêu cầu</a> · <a href="#truy-vet">Truy vết</a> · <a href="#h1">1 · Tổng quan</a> · <a href="#h2">2 · Mã TF</a> · <a href="#h3">3 · Test tự động</a> · <a href="#h4">4 · code.md</a> · <a href="#h5">5 · Ví dụ</a> · <a href="#h6">Bảng mã</a></p>
 
     <h2 id="bat-dau">Bắt đầu nhanh: bạn gọi lệnh nào</h2>
-    <p class="note">Mọi lệnh gõ trong Claude Code, ở thư mục repo dự án. Dòng đầu mỗi kết quả in phiên bản plugin, ví dụ <code>quy-trinh 0.2.2</code>, để biết ai đang dùng bản cũ.</p>
+    <p class="note">Mọi lệnh gõ trong Claude Code, ở thư mục repo dự án. Dòng đầu mỗi kết quả in phiên bản plugin, ví dụ <code>quy-trinh 0.2.3</code>, để biết ai đang dùng bản cũ.</p>
     <div class="roles">
       <section class="card focal" aria-labelledby="the-thanh-vien">
         <h3 id="the-thanh-vien">Thành viên: 2 lệnh</h3>
@@ -175,10 +175,11 @@ Phạm vi ảnh hưởng
 - Đo bằng: graphify</pre>
 
     <h2 id="cai-dat">Cài một lần cho mỗi máy</h2>
+    <p class="note">Pull repo dự án, mở Claude Code ở gốc repo và nhắn một câu bất kỳ: Claude tự cài plugin và graphify theo <code>CLAUDE.md</code>, rồi đưa lệnh cài MCP <code>taskflow</code> để bạn tự nhập mật khẩu. Các bước dưới đây dùng khi cài tay.</p>
     <ol class="install">
       <li><div><b>MCP <code>taskflow</code></b>, để Claude đọc story và tạo task con. Cài bằng lệnh <code>claude mcp add …</code> trong README của TaskFlow. <b>graphify</b>, để Claude đo phạm vi ảnh hưởng (cần <code>uv</code>; thiếu thì Claude đo bằng Grep, kém chắc hơn):
         <div class="cmd"><code>uv tool install graphifyy</code></div></div></li>
-      <li><div><b>Plugin <code>quy-trinh</code></b>. Mở repo dự án bằng Claude Code và chọn tin cậy thư mục: Claude Code đề nghị cài <code>quy-trinh</code> kèm <code>superpowers</code>, vì lead đã khai báo trong <code>.claude/settings.json</code>. Đồng ý là xong. Không thấy đề nghị thì cài tay, chạy trong thư mục repo:
+      <li><div><b>Plugin <code>quy-trinh</code></b>. Chạy trong thư mục repo dự án (<code>superpowers</code> được cài kèm):
         <div class="cmd"><code>claude plugin marketplace add anthropics/claude-plugins-official</code></div>
         <div class="cmd"><code>claude plugin marketplace add datnt-dev-web/wf-claude</code></div>
         <div class="cmd"><code>claude plugin install quy-trinh@quy-trinh-claude --scope project</code></div></div></li>

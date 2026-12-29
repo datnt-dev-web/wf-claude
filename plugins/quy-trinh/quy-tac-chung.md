@@ -15,7 +15,7 @@ Câu trả lời đầu tiên gửi người dùng bắt đầu bằng dòng `qu
 - Skill làm theo cột của chế độ đó trong bảng ở mục "Chế độ" của skill.
 
 ## 4. TaskFlow
-- Đọc hay ghi TaskFlow đều qua MCP `taskflow` (tool `mcp__taskflow__*`). Không thấy các tool đó thì dừng và báo: "Chưa có MCP `taskflow`. Cài bằng lệnh `claude mcp add …` ở mục MCP trong README của TaskFlow, rồi mở lại phiên."
+- Đọc hay ghi TaskFlow đều qua MCP `taskflow` (tool `mcp__taskflow__*`). Không thấy các tool đó thì dừng và báo: "Chưa có MCP `taskflow`. Cài theo mục "Thiết lập máy" trong `CLAUDE.md` của dự án (không có mục đó thì theo README của TaskFlow), rồi mở lại phiên." Kèm luôn khối lệnh ở mục đó, để người dùng tự chạy vì lệnh cần mật khẩu.
 - Dự án TaskFlow là `taskflowProjectId` trong `.claude/quy-trinh.json`, tên của nó là `taskflowProjectName`.
 - **Kiểm đúng dự án** trước lần đọc hay ghi TaskFlow đầu tiên của phiên: gọi `get_project_context` với `taskflowProjectId`. Tên dự án trả về khác `taskflowProjectName`, hoặc gọi lỗi, thì dừng, không đọc hay ghi gì thêm, và báo: "MCP `taskflow` đang trỏ tới dự án <id> · <tên trả về>, còn cấu hình ghi <taskflowProjectName>. Kiểm lại MCP (đúng máy chủ TaskFlow, đúng tài khoản) hoặc `.claude/quy-trinh.json`." Mã `TF-` đánh số chung cho mọi dự án và cùng một id có thể là hai dự án khác nhau ở hai máy chủ, nên chỉ so id là không đủ.
 - **Task phải thuộc dự án này:** mỗi task đọc bằng `get_task` (mã người dùng đưa, story, task con, việc tìm được) phải có `project.id` bằng `taskflowProjectId`. Khác thì dừng, không ghi gì, và báo: "TF-<id> thuộc dự án <project.name>, không phải <taskflowProjectName>. Kiểm lại mã việc."

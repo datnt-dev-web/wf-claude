@@ -6,7 +6,7 @@ Sơ đồ quy trình và hướng dẫn nhanh cho thành viên: https://datnt-de
 
 ## Trạng thái
 
-Bản mới nhất: `0.2.2` (27-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
+Bản mới nhất: `0.2.3` (30-12-2026). Thay đổi của từng bản: `CHANGELOG.md`.
 
 | Lệnh | Ai gọi | Làm gì | Trạng thái |
 | --- | --- | --- | --- |
@@ -42,20 +42,22 @@ Máy kiểm được mã và kết quả, không hiểu nội dung. Ba chỗ v�
 
 ## Cài cho thành viên
 
+Dự án khởi tạo từ bản 0.2.3: pull repo, mở Claude Code ở gốc repo rồi nhắn một câu bất kỳ. Claude theo mục "Thiết lập máy" trong `CLAUDE.md` để tự cài plugin và graphify, và đưa lệnh cài MCP `taskflow` cho bạn tự nhập mật khẩu. Các bước dưới đây dùng khi cài tay.
+
 1. **MCP `taskflow`**, để Claude đọc story và tạo task con: chạy lệnh `claude mcp add …` ở mục MCP trong README của TaskFlow.
 2. **graphify**, một lần mỗi máy, để Claude đo phạm vi ảnh hưởng của một việc (sửa chỗ này kéo theo file và module nào). Cần có `uv`:
    ```bash
    uv tool install graphifyy
    ```
    Máy chưa có graphify thì skill vẫn chạy, đo bằng Grep và ghi rõ điều đó.
-3. **Plugin `quy-trinh`**, một lần cho mỗi bản clone của repo dự án đã chạy `khoi-tao`. Mở repo bằng Claude Code và chọn tin cậy thư mục: Claude Code đề nghị cài `quy-trinh` kèm `superpowers`, đồng ý là xong. Không thấy đề nghị thì cài bằng lệnh:
+3. **Plugin `quy-trinh`**, một lần cho mỗi bản clone của repo dự án đã chạy `khoi-tao`. Khai báo trong `.claude/settings.json` không tự cài plugin, nên phải chạy lệnh (`superpowers` được cài kèm):
    ```bash
    claude plugin marketplace add anthropics/claude-plugins-official
    claude plugin marketplace add datnt-dev-web/wf-claude
    claude plugin install quy-trinh@quy-trinh-claude --scope project
    ```
    Lệnh đầu cần vì `superpowers` nằm ở marketplace chính thức, và marketplace này không tự có khi cài bằng lệnh.
-4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.2`.
+4. **Kiểm**: gõ `/quy-trinh:` trong Claude Code thấy danh sách lệnh là được. Câu trả lời đầu tiên của mỗi skill bắt đầu bằng dòng phiên bản, ví dụ `quy-trinh 0.2.3`.
 
 Các lệnh ở bước 3 đã thử ngày 15-12-2026 trên cấu hình Claude Code trống (`CLAUDE_CONFIG_DIR` mới): `quy-trinh` 0.1.0 cài kèm `superpowers` 7.0.2.
 
@@ -63,7 +65,7 @@ Bản `superpowers` đã chạy thử cùng plugin: 7.0.2. Khi `superpowers` lê
 
 ## Cập nhật
 
-Lead báo có bản mới thì chạy trong thư mục repo dự án, rồi mở lại Claude Code:
+Dự án có `"autoUpdate": true` trong `.claude/settings.json` thì plugin tự cập nhật. Cập nhật tay: chạy trong thư mục repo dự án, rồi mở lại Claude Code:
 
 ```bash
 claude plugin marketplace update quy-trinh-claude
